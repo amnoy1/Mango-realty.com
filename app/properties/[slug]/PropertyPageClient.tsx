@@ -404,16 +404,13 @@ export default function PropertyPageClient({
                 return (
                   <div>
                     <h2 className="font-black text-[var(--color-luxury-black)] mb-4">מידע נוסף על הנכס</h2>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    {/* Same size as the advantage chips above, transparent (Amir 2026-11-12) */}
+                    <div className="flex flex-wrap gap-2">
                       {items.map(({ icon: Icon, label, value }) => (
-                        <div key={label} className="flex items-center gap-3 bg-white border border-black/8 rounded-2xl px-4 py-3.5">
-                          <div className="w-9 h-9 rounded-xl bg-[var(--color-gold)]/10 flex items-center justify-center shrink-0">
-                            <Icon size={16} className="text-[var(--color-gold)]" />
-                          </div>
-                          <div className="min-w-0">
-                            <p className="text-[11px] text-[var(--color-luxury-black)]/40 leading-tight">{label}</p>
-                            <p className="font-bold text-sm text-[var(--color-luxury-black)] leading-snug">{value}</p>
-                          </div>
+                        <div key={label}
+                          className="flex items-center gap-2 border border-black/10 rounded-xl px-3.5 py-2 text-sm text-[var(--color-luxury-black)]/70 bg-transparent">
+                          <Icon size={14} className="text-[var(--color-gold)] shrink-0" />
+                          <span>{label}: <span className="font-semibold text-[var(--color-luxury-black)]">{value}</span></span>
                         </div>
                       ))}
                     </div>
