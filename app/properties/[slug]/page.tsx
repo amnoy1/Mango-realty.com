@@ -97,16 +97,21 @@ export default async function PropertyPage({
 
   if (!property) notFound();
 
-  // Boolean features → display labels
+  // Boolean features → display labels. Only known amenities: other true flags
+  // in features are internal (e.g. `hero`, set by the admin's homepage toggle)
+  // and showed up as a "hero" chip on every featured property (Amir 2026-11-12).
+  // Balcony / storage / garden come only from their sized fields below; the old
+  // booleans lingered on edited listings and showed a balcony with no balcony.
+  const SIZED_ONLY = new Set(["balcony", "storage", "garden"]);
   const featuresArr: string[] = Object.entries(property.features || {})
-    .filter(([, v]) => v === true)
-    .map(([k]) => BOOL_FEATURE_LABELS[k] || k)
-    .filter(Boolean);
+    .filter(([k, v]) => v === true && k in BOOL_FEATURE_LABELS && !SIZED_ONLY.has(k))
+    .map(([k]) => BOOL_FEATURE_LABELS[k]);
 
   // New sized / counted fields from features JSONB
   const feat = (property.features || {}) as Record<string, unknown>;
   const condition   = (feat.condition   as string) || null;
   const year_built  = (feat.year_built  as string) || null;
+  const entry_date  = (feat.entry_date  as string) || null;
   const parking     = feat.parking && feat.parking !== "ללא" ? String(feat.parking) : null;
   const balcony_sqm = feat.balcony_sqm ? String(feat.balcony_sqm) : null;
   const storage_sqm = feat.storage_sqm ? String(feat.storage_sqm) : null;
@@ -197,6 +202,9 @@ export default async function PropertyPage({
     images,
     condition,
     year_built,
+    entry_date,
+    // Shown only when uploaded. price_flexibility is internal and never passed here.
+    floor_plan_url: (property.floor_plan_url as string | null) || null,
     parking,
     balcony_sqm,
     storage_sqm,

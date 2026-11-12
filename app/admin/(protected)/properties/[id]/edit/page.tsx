@@ -47,6 +47,9 @@ export default async function EditPropertyPage({
     meta_title:       property.meta_title || "",
     meta_description: property.meta_description || "",
     agent_id:         property.agent_id || "",
+    video_url:         property.video_url || "",
+    floor_plan_url:    property.floor_plan_url || "",
+    price_flexibility: property.price_flexibility || "",
   };
 
   return (

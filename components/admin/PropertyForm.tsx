@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import ImageUploader from "./ImageUploader";
+import FloorPlanUploader from "./FloorPlanUploader";
 
 interface UploadedImage {
   id: string;
@@ -24,6 +25,9 @@ interface PropertyFeatures {
   // Condition & age
   condition:  string;
   year_built: string;
+  // Amir 2026-11-12: "מיידי" / "גמיש" / free text (a date). In features on
+  // purpose - a fact of the listing that Nir may answer from.
+  entry_date: string;
 }
 
 interface Agent { id: string; first_name: string; last_name: string; }
@@ -50,6 +54,11 @@ interface PropertyFormData {
   meta_title:       string;
   meta_description: string;
   agent_id:         string;
+  // Own columns, NOT in features (Nir sees all of features) - see
+  // supabase/migrations/properties_media_flexibility.sql.
+  video_url:         string;
+  floor_plan_url:    string;
+  price_flexibility: string;
 }
 
 const PROPERTY_TYPES: { value: string; label: string }[] = [
@@ -119,9 +128,10 @@ const emptyForm: PropertyFormData = {
   features: {
     elevator: false, renovated: false, aircon: false, saferoom: false,
     parking: "ללא", balcony_sqm: "", storage_sqm: "", garden_sqm: "",
-    condition: "", year_built: "",
+    condition: "", year_built: "", entry_date: "",
   },
   images: [], meta_title: "", meta_description: "", agent_id: "",
+  video_url: "", floor_plan_url: "", price_flexibility: "",
 };
 
 export default function PropertyForm({ initialData, onSubmit, agents = [] }: Props) {
@@ -351,7 +361,16 @@ export default function PropertyForm({ initialData, onSubmit, agents = [] }: Pro
               מלא רק אם המחיר עודכן. כשמלא, זה המחיר שיוצג באתר ושניר יאמר ללידים - במקום המחיר הרגיל למעלה.
             </p>
           </div>
-          <div />
+          <div>
+            <label className={labelClass}>גמישות במחיר (פנימי)</label>
+            <input
+              className={inputClass} value={form.price_flexibility}
+              onChange={(e) => set("price_flexibility", e.target.value)} placeholder="הערה פנימית"
+            />
+            <p className="text-xs text-gray-500 mt-1">
+              לשימוש פנימי בלבד. לא מוצג באתר, וניר לא רואה את השדה.
+            </p>
+          </div>
         </div>
 
         <div className="grid grid-cols-2 gap-4">
@@ -461,14 +480,26 @@ export default function PropertyForm({ initialData, onSubmit, agents = [] }: Pro
           </div>
         </div>
 
-        {/* Condition */}
-        <div>
-          <label className={labelClass}>מצב הנכס</label>
-          <select className={inputClass} value={form.features.condition}
-            onChange={(e) => setFeat("condition", e.target.value)}>
-            <option value="">— לא צוין —</option>
-            {CONDITION_OPTIONS.map((o) => <option key={o} value={o}>{o}</option>)}
-          </select>
+        {/* Condition + entry date */}
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className={labelClass}>מצב הנכס</label>
+            <select className={inputClass} value={form.features.condition}
+              onChange={(e) => setFeat("condition", e.target.value)}>
+              <option value="">— לא צוין —</option>
+              {CONDITION_OPTIONS.map((o) => <option key={o} value={o}>{o}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className={labelClass}>תאריך כניסה</label>
+            <input className={inputClass} list="entry-date-options" value={form.features.entry_date}
+              onChange={(e) => setFeat("entry_date", e.target.value)}
+              placeholder="מיידי / גמיש / 01.2027" />
+            <datalist id="entry-date-options">
+              <option value="מיידי" />
+              <option value="גמיש" />
+            </datalist>
+          </div>
         </div>
 
         {/* Row 3: balcony / storage / garden / parking */}
@@ -619,6 +650,28 @@ export default function PropertyForm({ initialData, onSubmit, agents = [] }: Pro
           onChange={(imgs) => set("images", imgs)}
           propertySlug={form.slug}
         />
+      </div>
+
+      {/* ── Floor plan + video (Amir 2026-11-12) ── */}
+      <div className={sectionClass}>
+        <h2 className="font-semibold text-gray-800 text-base">תשריט וסרטון</h2>
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className={labelClass}>תשריט</label>
+            <FloorPlanUploader
+              url={form.floor_plan_url}
+              onChange={(u) => set("floor_plan_url", u)}
+              propertySlug={form.slug}
+            />
+            <p className="text-xs text-gray-500 mt-1">מוצג בדף הנכס רק כשהועלה. ניר שולח אותו יחד עם התמונות.</p>
+          </div>
+          <div>
+            <label className={labelClass}>קישור לסרטון</label>
+            <input type="url" className={inputClass} value={form.video_url}
+              onChange={(e) => set("video_url", e.target.value)} placeholder="https://youtu.be/..." dir="ltr" />
+            <p className="text-xs text-gray-500 mt-1">קישור YouTube או Drive. לא מוצג באתר כרגע.</p>
+          </div>
+        </div>
       </div>
 
       {/* ── SEO ── */}

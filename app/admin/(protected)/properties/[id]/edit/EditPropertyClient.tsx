@@ -26,6 +26,9 @@ export default function EditPropertyClient({
         total_floors: formData.total_floors ? Number(formData.total_floors) : null,
         images:       formData.images.map((img) => img.url),
         agent_id:     formData.agent_id || null,
+        video_url:         formData.video_url.trim() || null,
+        floor_plan_url:    formData.floor_plan_url || null,
+        price_flexibility: formData.price_flexibility.trim() || null,
         updated_at:   new Date().toISOString(),
       };
 

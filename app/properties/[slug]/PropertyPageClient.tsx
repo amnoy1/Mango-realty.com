@@ -7,7 +7,8 @@ import {
   Bed, Bath, Square, Layers, MapPin, Phone,
   Heart, Share2, ChevronRight, ChevronLeft, Check,
   ArrowLeft, ExternalLink, Navigation, X, MessageCircle,
-  Car, Wind, Package, Fence, TreePine, Shield, MoveUp, Wrench, Tag,
+  Car, Wind, Package, Fence, TreePine, Shield, MoveUp, Wrench,
+  CalendarDays, Sparkles, Building2, Maximize2,
 } from "lucide-react";
 import PropertyCard, { type Property } from "@/components/ui/PropertyCard";
 
@@ -41,6 +42,8 @@ interface PropertyData {
   images: string[];
   condition:   string | null;
   year_built:  string | null;
+  entry_date:  string | null;
+  floor_plan_url: string | null;
   parking:     string | null;
   balcony_sqm: string | null;
   storage_sqm: string | null;
@@ -102,6 +105,7 @@ export default function PropertyPageClient({
   const [activeImg, setActiveImg] = useState(0);
   const [saved, setSaved] = useState(false);
   const [modal, setModal] = useState<"map" | "streetview" | null>(null);
+  const [planOpen, setPlanOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
   const [contactForm, setContactForm] = useState({ name: "", phone: "", message: "" });
   const [contactSent, setContactSent] = useState(false);
@@ -132,6 +136,24 @@ export default function PropertyPageClient({
     <>
       {modal === "map" && (
         <MapModal title={`מפה — ${address}`} src={mapEmbedSrc} onClose={() => setModal(null)} />
+      )}
+      {planOpen && property.floor_plan_url && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4" onClick={() => setPlanOpen(false)}>
+          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
+          <div className="relative bg-white rounded-2xl overflow-hidden shadow-2xl max-w-5xl w-full max-h-[90vh] flex flex-col"
+            onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between px-5 py-3 border-b border-black/8">
+              <h3 className="font-black text-[var(--color-luxury-black)]">תשריט הנכס</h3>
+              <button onClick={() => setPlanOpen(false)} aria-label="סגור"
+                className="w-8 h-8 rounded-full bg-black/6 hover:bg-black/12 flex items-center justify-center transition">
+                <X size={15} />
+              </button>
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={property.floor_plan_url} alt={`תשריט - ${property.title}`}
+              className="w-full h-full object-contain bg-white overflow-auto" style={{ maxHeight: "calc(90vh - 56px)" }} />
+          </div>
+        </div>
       )}
       {modal === "streetview" && streetViewEmbedSrc && (
         <MapModal title={`Street View — ${address}`} src={streetViewEmbedSrc} onClose={() => setModal(null)} />
@@ -351,7 +373,7 @@ export default function PropertyPageClient({
                   ...(property.balcony_sqm ? [{ icon: Fence,    label: "מרפסת",  value: `${property.balcony_sqm} מ"ר` }] : []),
                   ...(property.storage_sqm ? [{ icon: Package,  label: "מחסן",   value: `${property.storage_sqm} מ"ר` }] : []),
                   ...(property.garden_sqm  ? [{ icon: TreePine, label: "גינה",   value: `${property.garden_sqm} מ"ר` }]  : []),
-                  ...(property.condition   ? [{ icon: Tag,      label: property.condition }] : []),
+                  // condition moved to "מידע נוסף על הנכס" below (Amir 2026-11-12)
                 ];
                 if (!chips.length) return null;
                 return (
@@ -369,6 +391,51 @@ export default function PropertyPageClient({
                   </div>
                 );
               })()}
+
+              {/* More about the property - between the advantages and the location (Amir 2026-11-12).
+                  Only fields that are filled; the whole block disappears when none are. */}
+              {(() => {
+                const items = [
+                  ...(property.entry_date ? [{ icon: CalendarDays, label: "תאריך כניסה", value: property.entry_date }] : []),
+                  ...(property.condition  ? [{ icon: Sparkles,     label: "מצב הנכס",    value: property.condition }]  : []),
+                  ...(property.year_built ? [{ icon: Building2,    label: "שנת בנייה",   value: property.year_built }] : []),
+                ];
+                if (!items.length) return null;
+                return (
+                  <div>
+                    <h2 className="font-black text-[var(--color-luxury-black)] mb-4">מידע נוסף על הנכס</h2>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      {items.map(({ icon: Icon, label, value }) => (
+                        <div key={label} className="flex items-center gap-3 bg-white border border-black/8 rounded-2xl px-4 py-3.5">
+                          <div className="w-9 h-9 rounded-xl bg-[var(--color-gold)]/10 flex items-center justify-center shrink-0">
+                            <Icon size={16} className="text-[var(--color-gold)]" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-[11px] text-[var(--color-luxury-black)]/40 leading-tight">{label}</p>
+                            <p className="font-bold text-sm text-[var(--color-luxury-black)] leading-snug">{value}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* Floor plan - only when one was uploaded; no mention of it otherwise */}
+              {property.floor_plan_url && (
+                <div>
+                  <h2 className="font-black text-[var(--color-luxury-black)] mb-4">תשריט הנכס</h2>
+                  <button type="button" onClick={() => setPlanOpen(true)}
+                    className="group relative block w-full bg-white border border-black/8 rounded-2xl overflow-hidden hover:border-[var(--color-gold)]/50 transition">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={property.floor_plan_url} alt={`תשריט - ${property.title}`}
+                      className="w-full max-h-[420px] object-contain p-4" loading="lazy" />
+                    <span className="absolute bottom-3 left-3 flex items-center gap-1.5 bg-white/90 border border-black/10 rounded-full px-3 py-1.5 text-xs font-bold text-[var(--color-luxury-black)]/70 group-hover:text-[var(--color-luxury-black)]">
+                      <Maximize2 size={12} /> הגדלה
+                    </span>
+                  </button>
+                </div>
+              )}
 
               {/* Location + map */}
               <div>
