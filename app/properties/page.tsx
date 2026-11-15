@@ -19,10 +19,10 @@ export default async function PropertiesPage() {
   const { data } = await supabase
     .from("properties")
     .select("id, slug, title, price, updated_price, rooms, area_sqm, city, neighborhood, images, status")
-    .eq("status", "active")
+    .in("status", ["active", "sold"])
     .order("published_at", { ascending: false });
 
-  const properties: Property[] = (data || []).map((p) => ({
+  const toCard = (p: NonNullable<typeof data>[number]): Property => ({
     id: p.id,
     slug: p.slug,
     title: p.title,
@@ -32,7 +32,11 @@ export default async function PropertiesPage() {
     city: p.city || "",
     neighborhood: p.neighborhood || "",
     image: p.images?.[0] || FALLBACK_IMAGE,
-  }));
+    sold: p.status === "sold",
+  });
+
+  const properties: Property[] = (data || []).filter((p) => p.status === "active").map(toCard);
+  const soldProperties: Property[] = (data || []).filter((p) => p.status === "sold").map(toCard);
 
   return (
     <main className="min-h-screen pt-24 bg-[var(--color-cream)]" dir="rtl">
@@ -63,6 +67,25 @@ export default async function PropertiesPage() {
             <p className="text-xl font-bold mb-2">אין נכסים זמינים כרגע</p>
             <p className="text-sm">חזרו בקרוב</p>
           </div>
+        )}
+
+        {/* Sold — kept on the site as a track record */}
+        {soldProperties.length > 0 && (
+          <section className="mt-20">
+            <div className="mb-8">
+              <span className="text-[var(--color-gold)] text-xs font-bold uppercase tracking-[3px] mb-2 block">
+                עסקאות שסגרנו
+              </span>
+              <h2 className="text-3xl font-black text-[var(--color-luxury-black)]">
+                נמכרו
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {soldProperties.map((p) => (
+                <PropertyCard key={p.id} property={p} />
+              ))}
+            </div>
+          </section>
         )}
       </div>
     </main>

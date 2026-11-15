@@ -13,6 +13,9 @@ export interface Property {
   neighborhood: string;
   image: string;
   badge?: string;
+  // Sold listings stay on the site as social proof (Amir 2026-11-15): a "נמכר"
+  // tag instead of the price — the sale price is never shown publicly.
+  sold?: boolean;
 }
 
 export default function PropertyCard({ property }: { property: Property }) {
@@ -32,10 +35,16 @@ export default function PropertyCard({ property }: { property: Property }) {
           src={property.image}
           alt={property.title}
           fill
-          className="object-cover group-hover:scale-105 transition-transform duration-500"
+          className={`object-cover group-hover:scale-105 transition-transform duration-500 ${property.sold ? "grayscale-[60%]" : ""}`}
           sizes="(max-width: 768px) 100vw, 33vw"
         />
-        {property.badge && (
+        {property.sold && (
+          <span className="absolute top-3 right-3 bg-[var(--color-luxury-black)] text-white text-xs font-black px-3 py-1 rounded-full"
+            style={{ fontFamily: "var(--font-heebo)" }}>
+            נמכר
+          </span>
+        )}
+        {!property.sold && property.badge && (
           <span className="absolute top-3 right-3 bg-[var(--color-gold)] text-[var(--color-luxury-black)] text-xs font-black px-3 py-1 rounded-full"
             style={{ fontFamily: "var(--font-heebo)" }}>
             {property.badge}
@@ -54,7 +63,7 @@ export default function PropertyCard({ property }: { property: Property }) {
         <div className="flex items-start justify-between gap-3 mb-2">
           <h3 className="font-black text-[var(--color-luxury-black)] text-base leading-snug">{property.title}</h3>
           <span className="text-[var(--color-gold)] font-black text-base whitespace-nowrap shrink-0"
-            style={{ fontFamily: "var(--font-heebo)" }}>{price}</span>
+            style={{ fontFamily: "var(--font-heebo)" }}>{property.sold ? "נמכר" : price}</span>
         </div>
 
         <div className="flex items-center gap-1 text-[var(--color-luxury-black)]/40 text-xs mb-4">
