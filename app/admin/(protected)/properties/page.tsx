@@ -9,7 +9,7 @@ export default async function AdminPropertiesPage() {
 
   const { data: properties, error } = await supabase
     .from("properties")
-    .select("id, slug, title, price, city, status, images, created_at")
+    .select("id, slug, title, price, updated_price, city, status, images, created_at")
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -65,8 +65,9 @@ export default async function AdminPropertiesPage() {
               {properties.map((p) => {
                 const thumb = p.images?.[0];
                 const status = STATUS_LABELS[p.status] || STATUS_LABELS.draft;
-                const price = p.price
-                  ? `₪${Number(p.price).toLocaleString("he-IL")}`
+                const current = p.updated_price || p.price;
+                const price = current
+                  ? `₪${Number(current).toLocaleString("he-IL")}`
                   : "—";
 
                 return (

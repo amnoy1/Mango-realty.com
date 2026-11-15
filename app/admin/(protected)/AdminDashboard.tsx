@@ -12,7 +12,7 @@ import {
 
 interface Property {
   id: string; slug: string; title: string;
-  price: number; city: string; status: string; images: string[];
+  price: number; updated_price: number | null; city: string; status: string; images: string[];
   features: Record<string, unknown> | null;
 }
 interface Agent {
@@ -498,7 +498,7 @@ export default function AdminDashboard({
                         <div className="text-gray-400 text-xs font-mono mt-0.5">{p.slug}</div>
                       </td>
                       <td className="px-4 py-3 text-gray-700 font-medium">
-                        {p.price ? `₪${p.price.toLocaleString("he-IL")}` : "—"}
+                        {(p.updated_price || p.price) ? `₪${(p.updated_price || p.price).toLocaleString("he-IL")}` : "—"}
                       </td>
                       <td className="px-4 py-3 text-gray-600">{p.city || "—"}</td>
                       <td className="px-4 py-3">

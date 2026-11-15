@@ -48,7 +48,7 @@ export default async function AdminPage({
     } else if (agentRecord) {
       ({ data: myProperties } = await supabase
         .from("properties")
-        .select("id, slug, title, price, city, status, images, features")
+        .select("id, slug, title, price, updated_price, city, status, images, features")
         .eq("agent_id", agentRecord.id)
         .order("created_at", { ascending: false }));
     }
@@ -116,7 +116,7 @@ export default async function AdminPage({
     default:
       ({ data: properties } = await supabase
         .from("properties")
-        .select("id, slug, title, price, city, status, images, features")
+        .select("id, slug, title, price, updated_price, city, status, images, features")
         .order("created_at", { ascending: false }));
       break;
   }
