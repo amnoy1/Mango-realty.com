@@ -121,7 +121,7 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
         </p>
 
         {/* Tabs + Search bar */}
-        <div style={{ width: "clamp(260px, 30vw, 420px)" }}>
+        <div className="w-[calc(100vw-48px)] max-w-[420px] md:w-[clamp(260px,30vw,420px)]">
 
           {/* Tab row */}
           <div className="flex gap-1">
@@ -182,7 +182,7 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
               onChange={(e) => setCity(e.target.value)}
               onFocus={() => setFocused(true)}
               onBlur={() => setFocused(false)}
-              className="bg-transparent text-white placeholder-white/55 outline-none w-full text-sm"
+              className="bg-transparent text-white placeholder-white/55 outline-none w-full text-[13px] sm:text-sm"
             />
           </div>
           <button
