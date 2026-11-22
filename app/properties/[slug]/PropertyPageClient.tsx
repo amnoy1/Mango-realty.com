@@ -499,10 +499,10 @@ export default function PropertyPageClient({
                         <Phone size={14} /> {property.agent.phone}
                       </a>
                     ) : (
-                      <a href="tel:+97235000000"
+                      <a href="tel:+972525403338"
                         className="flex items-center justify-center gap-2 w-full py-3 rounded-xl font-black text-sm text-white hover:brightness-125 transition"
                         style={{ background: "#1C1C1E" }}>
-                        <Phone size={14} /> 03-500-0000
+                        <Phone size={14} /> 052-5403338
                       </a>
                     )}
 

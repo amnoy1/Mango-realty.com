@@ -50,7 +50,7 @@ export default function Navbar() {
             מוכרים נכס?
           </Link>
           <a
-            href="tel:+97235000000"
+            href="tel:+972525403338"
             className="flex items-center gap-2 border border-[var(--color-luxury-black)]/40 text-[var(--color-luxury-black)]/70 px-5 py-2 rounded-full font-bold hover:border-[var(--color-luxury-black)] hover:text-[var(--color-luxury-black)] transition-colors text-xs"
           >
             <Phone size={13} />
@@ -70,8 +70,8 @@ export default function Navbar() {
           <Link href="/team" onClick={() => setOpen(false)}>הצוות</Link>
           <Link href={isHome ? "#agent" : "/#agent"} onClick={() => setOpen(false)}>סוכן AI</Link>
           <Link href="/sell" onClick={() => setOpen(false)} className="font-bold" style={{ color: "var(--color-gold)" }}>חושב למכור?</Link>
-          <a href="tel:+97235000000" className="flex items-center gap-2 font-bold text-[var(--color-luxury-black)]">
-            <Phone size={15} /> 03-500-0000
+          <a href="tel:+972525403338" className="flex items-center gap-2 font-bold text-[var(--color-luxury-black)]">
+            <Phone size={15} /> 052-5403338
           </a>
         </div>
       )}
