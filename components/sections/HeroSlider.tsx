@@ -10,23 +10,21 @@ const CITIES = ["כפר סבא", "הוד השרון", "רעננה"];
 
 // Typed one character at a time inside the empty field, to show visitors they
 // can write to Nir in free language.
-// Mostly Kfar Saba (~90%), a little Raanana and Hod HaSharon.
+// Detailed, the way real buyers write (Amir, 2026-11-22): 5-6 full requests,
+// mostly Kfar Saba, one Raanana, one Hod HaSharon. Each must fit the mobile
+// field (~265px at 12px on a 375px phone) - the longest today is ~244px.
 // RULE (Amir, 2026-11-04): only searches the property table can answer -
 // city, neighborhood, street, rooms, property type, floor, sqm, price,
 // mamad / elevator / parking / storage / balcony. Never "near schools",
 // "quiet", "new building", "view" etc. A visitor who types the example
 // must get real results, not a disappointment.
 const TYPED_EXAMPLES = [
+  "פנטהאוז 5 חד' עם ממ\"ד בכפר סבא",
+  "3 חד' בכפר סבא, ממ\"ד, מרפסת וחניה עד 2.5 מיליון",
   '4 חדרים בכפר סבא עם ממ"ד ומרפסת, עד 3.2 מיליון',
-  "5 חדרים בכפר סבא עם חניה ומחסן",
-  "דירת גן בכפר סבא",
-  "פנטהאוז בכפר סבא",
-  "3 חדרים בכפר סבא עד 2.5 מיליון",
-  "4 חדרים בכפר סבא עם מעלית וחניה",
-  'דירה בכפר סבא מעל 120 מ"ר',
-  "5 חדרים ומעלה בכפר סבא",
-  "4 חדרים ברעננה",
-  "דירה בהוד השרון",
+  "דירת גן 5 חד' בכפר סבא עם חניה ומחסן",
+  "4 חד' ברעננה, קומה 3 ומעלה, מעלית וחניה",
+  "5 חד' בהוד השרון מעל 120 מ\"ר עם ממ\"ד",
 ];
 
 function useTypewriter(lines: string[], paused: boolean) {
@@ -158,7 +156,7 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
           {/* Search bar — top-right flat (connects to קונים tab in RTL) */}
           <form
             onSubmit={(e) => { e.preventDefault(); askNir(city); }}
-            className="flex items-center gap-2 p-2"
+            className="flex flex-col sm:flex-row sm:items-center gap-2 p-2"
             style={{
               borderRadius: "18px 0 18px 18px",
               background: "rgba(255,250,244,0.13)",
@@ -169,7 +167,7 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
             }}
           >
           <div
-            className="flex-1 flex items-center gap-2 rounded-[12px] px-3 py-2"
+            className="flex-1 flex items-center gap-2 rounded-[12px] px-2.5 sm:px-3 py-2.5 sm:py-2"
             style={{ background: "rgba(255,255,255,0.11)", border: "1px solid rgba(255,255,255,0.14)" }}
           >
             <Sparkles size={14} style={{ color: "#D4A853", flexShrink: 0 }} />
@@ -182,12 +180,12 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
               onChange={(e) => setCity(e.target.value)}
               onFocus={() => setFocused(true)}
               onBlur={() => setFocused(false)}
-              className="bg-transparent text-white placeholder-white/55 outline-none w-full text-[13px] sm:text-sm"
+              className="bg-transparent text-white placeholder-white/55 outline-none w-full text-[12px] sm:text-sm"
             />
           </div>
           <button
             type="submit"
-            className="flex items-center gap-1.5 rounded-[12px] px-4 py-2 font-black text-sm whitespace-nowrap hover:brightness-110 transition-all shrink-0"
+            className="flex items-center justify-center gap-1.5 rounded-[12px] px-4 py-2.5 sm:py-2 font-black text-sm whitespace-nowrap hover:brightness-110 transition-all shrink-0"
             style={{ background: "#D4A853", color: "#1C1C1E", fontFamily: "var(--font-heebo)" }}
           >
             <Search size={13} />
