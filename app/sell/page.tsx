@@ -4,6 +4,7 @@ import SellPageClient from "./SellPageClient";
 export const metadata: Metadata = {
   title: "מכירת נכס עם מנגו נדל\"ן | ליווי מקצועי ממחיר עד מסירה",
   description: "חושבים למכור נכס? מנגו נדל\"ן מספקת ליווי מלא: הערכת שווי חינמית, שיווק מקצועי ומכירה במחיר הטוב ביותר. השאירו פרטים ונחזור אליכם.",
+  alternates: { canonical: "/sell" },
   openGraph: {
     title: "מכירת נכס עם מנגו נדל\"ן",
     description: "ליווי מקצועי ממחיר עד מסירה — צרו קשר עכשיו.",

@@ -32,7 +32,7 @@ export async function generateMetadata(
 
   const name        = `${a.first_name} ${a.last_name}`;
   const cityLabel   = a.city ? ` | ${a.city}` : "";
-  const title       = `${name}${cityLabel} | סוכן נדל"ן | Mango Realty`;
+  const title       = `${name}${cityLabel} | סוכן נדל"ן`;
   const description = a.bio || `${name} — סוכן נדל"ן במנגו נדל"ן${a.city ? ` המתמחה ב${a.city}` : ""}. נכסים למכירה ולהשכרה באזורי הביקוש בישראל.`;
   const image       = a.photo_url || FALLBACK_AGENT;
   const canonical   = `${SITE_URL}/team/${slug}`;

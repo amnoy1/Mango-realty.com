@@ -4,8 +4,9 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "שכונות | Mango Realty",
-  description: "גלה את השכונות המבוקשות ביותר — ניתוח שוק, תחבורה, חינוך ומסחר",
+  title: "שכונות",
+  alternates: { canonical: "/neighborhoods" },
+  description: "גלו את השכונות המבוקשות ביותר — ניתוח שוק, תחבורה, חינוך ומסחר",
 };
 
 export const revalidate = 300;

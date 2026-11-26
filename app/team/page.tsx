@@ -4,7 +4,8 @@ import Link from "next/link";
 import Footer from "@/components/layout/Footer";
 
 export const metadata = {
-  title: "הצוות | Mango Realty",
+  title: "הצוות",
+  alternates: { canonical: "/team" },
   description: "הכירו את צוות הסוכנים המקצועי של מנגו נדל\"ן — מומחי נדל\"ן באזורי הביקוש",
 };
 

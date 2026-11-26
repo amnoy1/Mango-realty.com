@@ -28,15 +28,17 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     .eq("slug", slug)
     .single();
 
-  if (!data) return { title: "נכס | Mango Realty" };
+  if (!data) return { title: "נכס" };
 
-  const title       = data.meta_title || `${data.title} | Mango Realty`;
+  // The root layout template appends " | Mango Realty"; an admin-written
+  // meta_title is used as-is (absolute) so the brand is never doubled.
+  const title       = data.meta_title || data.title;
   const description = data.meta_description || `נכס ${data.price_type === "rent" ? "להשכרה" : "למכירה"} ב${[data.neighborhood, data.city].filter(Boolean).join(", ")} — ${data.rooms ? `${data.rooms} חדרים, ` : ""}${data.area_sqm ? `${data.area_sqm} מ"ר — ` : ""}Mango Realty`;
   const ogImage     = (data.images as string[])?.[0] || FALLBACK_IMAGE;
   const canonical   = `${SITE_URL}/properties/${slug}`;
 
   return {
-    title,
+    title: data.meta_title ? { absolute: data.meta_title } : title,
     description,
     alternates: { canonical },
     openGraph: {

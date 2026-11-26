@@ -5,7 +5,8 @@ const FALLBACK_IMAGE =
   "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=600&q=80";
 
 export const metadata = {
-  title: "נכסים | Mango Realty",
+  title: "נכסים",
+  alternates: { canonical: "/properties" },
   description: "כל הנכסים המובחרים של Mango Realty — דירות, וילות ובתים פרטיים למכירה",
 };
 

@@ -12,6 +12,7 @@ export const metadata: Metadata = {
   },
   description: "מנגו נדל\"ן — משרד תיווך נדל\"ן מוביל באזורי הביקוש בישראל. דירות, בתים, נדל\"ן מסחרי וקרקעות. סוכן AI אישי לכל קונה.",
   metadataBase: new URL(SITE_URL),
+  alternates: { canonical: "/" },
   openGraph: {
     siteName: "Mango Realty",
     locale: "he_IL",
@@ -31,8 +32,18 @@ const orgJsonLd = {
   "url": SITE_URL,
   "logo": `${SITE_URL}/logo.png`,
   "description": "משרד תיווך נדל\"ן מוביל באזורי הביקוש בישראל. דירות, בתים, נדל\"ן מסחרי וקרקעות.",
-  "areaServed": { "@type": "Country", "name": "Israel" },
-  "address": { "@type": "PostalAddress", "addressCountry": "IL" },
+  "telephone": "+972-52-540-3338",
+  "areaServed": [
+    { "@type": "City", "name": "כפר סבא" },
+    { "@type": "City", "name": "רעננה" },
+    { "@type": "City", "name": "הוד השרון" },
+  ],
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "רפפורט 3, קומה 14",
+    "addressLocality": "כפר סבא",
+    "addressCountry": "IL",
+  },
   "sameAs": [
     "https://www.instagram.com/mangorealty",
   ],

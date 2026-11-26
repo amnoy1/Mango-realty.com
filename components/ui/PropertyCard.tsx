@@ -51,7 +51,7 @@ export default function PropertyCard({ property }: { property: Property }) {
           </span>
         )}
         <button
-          aria-label="שמור למועדפים"
+          aria-label="שמירה במועדפים"
           className="absolute top-3 left-3 w-8 h-8 bg-white/80 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-[var(--color-gold)] transition-colors"
         >
           <Heart size={13} className="text-[var(--color-luxury-black)]" />

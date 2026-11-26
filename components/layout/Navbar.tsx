@@ -54,11 +54,16 @@ export default function Navbar() {
             className="flex items-center gap-2 border border-[var(--color-luxury-black)]/40 text-[var(--color-luxury-black)]/70 px-5 py-2 rounded-full font-bold hover:border-[var(--color-luxury-black)] hover:text-[var(--color-luxury-black)] transition-colors text-xs"
           >
             <Phone size={13} />
-            צור קשר
+            צרו קשר
           </a>
         </div>
 
-        <button className="md:hidden p-1 text-[var(--color-luxury-black)]" onClick={() => setOpen(!open)}>
+        <button
+          className="md:hidden p-1 text-[var(--color-luxury-black)]"
+          onClick={() => setOpen(!open)}
+          aria-label={open ? "סגירת התפריט" : "פתיחת התפריט"}
+          aria-expanded={open}
+        >
           {open ? <X size={24} /> : <Menu size={24} />}
         </button>
       </div>
@@ -69,7 +74,7 @@ export default function Navbar() {
           <Link href="/neighborhoods" onClick={() => setOpen(false)}>שכונות</Link>
           <Link href="/team" onClick={() => setOpen(false)}>הצוות</Link>
           <Link href={isHome ? "#agent" : "/#agent"} onClick={() => setOpen(false)}>סוכן AI</Link>
-          <Link href="/sell" onClick={() => setOpen(false)} className="font-bold" style={{ color: "var(--color-gold)" }}>חושב למכור?</Link>
+          <Link href="/sell" onClick={() => setOpen(false)} className="font-bold" style={{ color: "var(--color-gold)" }}>חושבים למכור?</Link>
           <a href="tel:+972525403338" className="flex items-center gap-2 font-bold text-[var(--color-luxury-black)]">
             <Phone size={15} /> 052-5403338
           </a>

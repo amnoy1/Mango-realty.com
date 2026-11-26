@@ -72,7 +72,7 @@ function MapModal({ title, src, onClose }: { title: string; src: string; onClose
         <div className="absolute top-0 inset-x-0 z-10 flex items-center justify-between px-4 py-3"
           style={{ background: "rgba(255,255,255,0.95)", backdropFilter: "blur(8px)", borderBottom: "1px solid rgba(0,0,0,0.08)" }}>
           <span className="font-black text-sm text-[var(--color-luxury-black)]">{title}</span>
-          <button onClick={onClose} className="w-8 h-8 rounded-full bg-black/8 hover:bg-black/15 flex items-center justify-center transition">
+          <button onClick={onClose} aria-label="סגירה" className="w-8 h-8 rounded-full bg-black/8 hover:bg-black/15 flex items-center justify-center transition">
             <X size={15} />
           </button>
         </div>
@@ -171,8 +171,8 @@ export default function PropertyPageClient({
           >
             {/* Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-black/8">
-              <h3 className="font-black text-lg text-[var(--color-luxury-black)]">השאר פרטים</h3>
-              <button onClick={() => setContactOpen(false)}
+              <h3 className="font-black text-lg text-[var(--color-luxury-black)]">השאירו פרטים</h3>
+              <button onClick={() => setContactOpen(false)} aria-label="סגירה"
                 className="w-8 h-8 rounded-full bg-black/6 hover:bg-black/12 flex items-center justify-center transition">
                 <X size={15} />
               </button>
@@ -185,7 +185,7 @@ export default function PropertyPageClient({
                     <Check size={26} className="text-green-500" />
                   </div>
                   <p className="font-black text-[var(--color-luxury-black)] mb-1">נפתח WhatsApp</p>
-                  <p className="text-sm text-[var(--color-luxury-black)]/50">הפרטים שלך נשלחו לסוכן</p>
+                  <p className="text-sm text-[var(--color-luxury-black)]/50">הפרטים שלכם נשלחו לסוכן</p>
                   <button onClick={() => setContactOpen(false)}
                     className="mt-5 px-6 py-2.5 rounded-xl text-sm font-bold border border-black/12 hover:border-black/25 transition">
                     סגור
@@ -227,7 +227,7 @@ export default function PropertyPageClient({
                     className="w-full py-3 rounded-xl font-black text-sm text-white hover:brightness-110 transition"
                     style={{ background: "#1C1C1E" }}
                   >
-                    שלח פרטים בוואטסאפ
+                    שלחו פרטים בוואטסאפ
                   </button>
                 </form>
               )}
@@ -251,20 +251,20 @@ export default function PropertyPageClient({
             />
 
             <div className="absolute top-5 left-5 z-10 flex gap-2">
-              <button onClick={() => setSaved(!saved)}
+              <button onClick={() => setSaved(!saved)} aria-label="שמירה במועדפים" aria-pressed={saved}
                 className="w-9 h-9 rounded-full bg-white/85 backdrop-blur-sm flex items-center justify-center hover:bg-white transition">
                 <Heart size={15} className={saved ? "text-red-500" : "text-[var(--color-luxury-black)]"} fill={saved ? "currentColor" : "none"} />
               </button>
-              <button className="w-9 h-9 rounded-full bg-white/85 backdrop-blur-sm flex items-center justify-center hover:bg-white transition">
+              <button aria-label="שיתוף" className="w-9 h-9 rounded-full bg-white/85 backdrop-blur-sm flex items-center justify-center hover:bg-white transition">
                 <Share2 size={15} className="text-[var(--color-luxury-black)]" />
               </button>
             </div>
 
-            <button onClick={prev}
+            <button onClick={prev} aria-label="התמונה הקודמת"
               className="absolute right-4 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/85 backdrop-blur-sm flex items-center justify-center hover:bg-white transition shadow-md">
               <ChevronRight size={20} className="text-[var(--color-luxury-black)]" />
             </button>
-            <button onClick={next}
+            <button onClick={next} aria-label="התמונה הבאה"
               className="absolute left-4 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/85 backdrop-blur-sm flex items-center justify-center hover:bg-white transition shadow-md">
               <ChevronLeft size={20} className="text-[var(--color-luxury-black)]" />
             </button>
@@ -273,7 +273,7 @@ export default function PropertyPageClient({
               style={{ background: "linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 100%)" }}>
               <div className="flex gap-2 items-center">
                 {property.images.map((img, i) => (
-                  <button key={i} onClick={() => setActiveImg(i)}
+                  <button key={i} onClick={() => setActiveImg(i)} aria-label={`תמונה ${i + 1}`} aria-current={activeImg === i}
                     className="relative overflow-hidden rounded-lg shrink-0"
                     style={{
                       width: 54, height: 40,
@@ -323,7 +323,7 @@ export default function PropertyPageClient({
                 <div className="flex items-center gap-1.5 text-[var(--color-luxury-black)]/45 text-sm">
                   <MapPin size={13} className="text-[var(--color-gold)]" />
                   {[property.street, property.neighborhood, property.city].filter(Boolean).join(", ")}
-                  <button onClick={() => setModal("map")}
+                  <button onClick={() => setModal("map")} aria-label="פתיחת המפה"
                     className="mr-1 text-[var(--color-gold)] hover:underline flex items-center gap-0.5">
                     <ExternalLink size={11} />
                   </button>
@@ -444,7 +444,7 @@ export default function PropertyPageClient({
                   className="relative rounded-2xl overflow-hidden border border-black/8 mb-3 cursor-pointer group"
                   style={{ height: 220 }}
                   onClick={() => setModal("map")}
-                  title="לחץ לפתיחת המפה"
+                  title="לחצו לפתיחת המפה"
                 >
                   <iframe
                     src={mapEmbedSrc}
@@ -526,7 +526,7 @@ export default function PropertyPageClient({
                         onClick={() => { setContactSent(false); setContactOpen(true); }}
                         className={`flex items-center justify-center gap-1.5 py-2.5 rounded-xl font-bold text-sm border border-black/12 hover:border-[var(--color-gold)] hover:text-[var(--color-gold)] transition text-[var(--color-luxury-black)] ${!property.agent?.phone ? "col-span-2" : ""}`}
                       >
-                        <MessageCircle size={14} /> השאר פרטים
+                        <MessageCircle size={14} /> השאירו פרטים
                       </button>
                     </div>
                   </div>

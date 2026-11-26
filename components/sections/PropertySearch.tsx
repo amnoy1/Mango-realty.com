@@ -118,7 +118,7 @@ function PropertyCard({ c }: { c: Card }) {
           style={{ background: "#D4A853", color: "#1C1C1E" }}
         >
           <MessageCircle size={16} className="shrink-0" />
-          לתמונות ופרטים נוספים, דבר בווצאפ עם ניר מנהל מחלקת הקונים של מנגו נדל&quot;ן
+          לתמונות ופרטים נוספים, דברו בוואטסאפ עם ניר מנהל מחלקת הקונים של מנגו נדל&quot;ן
         </a>
       )}
     </div>
@@ -179,6 +179,7 @@ export default function PropertySearch() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           maxLength={300}
+          aria-label="ספרו לניר מה אתם מחפשים"
           placeholder='ספרו לניר מה אתם מחפשים, למשל: 4 חדרים בכפר סבא עד 3.2 מיליון עם ממ"ד'
           className="flex-1 min-w-0 bg-[var(--color-charcoal)] border border-white/10 rounded-full px-5 py-4 text-[var(--color-cream)] placeholder:text-[var(--color-cream)]/35 focus:outline-none focus:border-[var(--color-gold)]"
         />

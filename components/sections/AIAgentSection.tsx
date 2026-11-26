@@ -4,7 +4,7 @@ import PropertySearch from "./PropertySearch";
 
 const features = [
   { icon: Clock,         text: "זמין 24/7, בכל שעה" },
-  { icon: Sparkles,      text: "מחפש נכסים לפי ההעדפות שלך, בשפה חופשית" },
+  { icon: Sparkles,      text: "מחפש נכסים לפי ההעדפות שלכם, בשפה חופשית" },
   { icon: MessageCircle, text: "תמונות ופרטים נוספים ישירות בווצאפ" },
 ];
 
@@ -23,7 +23,7 @@ export default function AIAgentSection() {
               <span className="text-[var(--color-gold)]">תמיד פה בשבילך</span>
             </h2>
             <p className="text-[var(--color-cream)]/50 text-lg leading-relaxed mb-6 max-w-2xl">
-              ניר, מנהל מחלקת הקונים של מנגו נדל&quot;ן, מחפש עבורך נכסים שבשיווק באזור. <span className="font-bold text-[var(--color-cream)]/80">רשמו לניר כאן למטה מה אתם מחפשים ↓</span>
+              ניר, מנהל מחלקת הקונים של מנגו נדל&quot;ן, מחפש עבורכם נכסים שבשיווק באזור. <span className="font-bold text-[var(--color-cream)]/80">רשמו לניר כאן למטה מה אתם מחפשים ↓</span>
             </p>
             <ul className="flex flex-col md:flex-row md:flex-wrap gap-3 md:gap-6">
               {features.map(({ icon: Icon, text }) => (

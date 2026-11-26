@@ -24,7 +24,7 @@ export async function generateMetadata(
     .single();
   if (!data) return {};
 
-  const title       = `${data.neighborhood} · ${data.city} | Mango Realty`;
+  const title       = `${data.neighborhood}, ${data.city}`;
   const description = `מידע על שכונת ${data.neighborhood} ב${data.city} — תחבורה, חינוך, מסחר וניתוח שוק`;
   const image       = data.image_url || FALLBACK;
   const canonical   = `${SITE_URL}/neighborhoods/${id}`;

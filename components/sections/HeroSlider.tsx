@@ -110,8 +110,14 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
             textShadow: "0 2px 20px rgba(0,0,0,0.4)",
           }}
         >
-          מצא את הנכס<br />
-          <span style={{ color: "#e8c86a" }}>שחלמת עליו</span>
+          מצאו את הנכס<br />
+          <span style={{ color: "#e8c86a" }}>שחלמתם עליו</span>
+          <span
+            className="block font-bold text-white/85 mt-2"
+            style={{ fontSize: "clamp(0.95rem, 1.5vw, 1.2rem)", lineHeight: 1.4, letterSpacing: "0.01em" }}
+          >
+            שיווק נדל&quot;ן באזורי הביקוש
+          </span>
         </h1>
 
         <p className="mb-7 font-black text-white" style={{ fontSize: "clamp(0.95rem, 1.4vw, 1.15rem)", fontFamily: "var(--font-heebo)", textShadow: "0 2px 12px rgba(0,0,0,0.4)" }}>
@@ -213,6 +219,8 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
             <button
               key={i}
               onClick={() => setCurrent(i)}
+              aria-label={`תמונה ${i + 1} מתוך ${slides.length}`}
+              aria-current={i === current}
               className="rounded-full transition-all duration-300"
               style={{
                 width:   i === current ? 20 : 6,

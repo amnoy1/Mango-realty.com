@@ -5,18 +5,18 @@ import { MessageSquare, Search, Key } from "lucide-react";
 const STEPS = [
   {
     icon: MessageSquare,
-    title: "שוחח עם הסוכן",
-    desc: "ספר לסוכן ה-AI שלנו מה אתה מחפש — בחינם ובלי התחייבות",
+    title: "שוחחו עם הסוכן",
+    desc: "ספרו לסוכן ה-AI שלנו מה אתם מחפשים — בחינם ובלי התחייבות",
   },
   {
     icon: Search,
-    title: "קבל נכסים מותאמים",
-    desc: "הסוכן יסנן אלפי נכסים ויציג לך רק את הכי מתאימים",
+    title: "קבלו נכסים מותאמים",
+    desc: "הסוכן יסנן אלפי נכסים ויציג לכם רק את הכי מתאימים",
   },
   {
     icon: Key,
-    title: "סגור עסקה",
-    desc: "הצוות שלנו מלווה אותך עד לחתימה — עם כל הניירת והמשפטי",
+    title: "סגרו עסקה",
+    desc: "הצוות שלנו מלווה אתכם עד לחתימה — עם כל הניירת והמשפטי",
   },
 ];
 
@@ -68,7 +68,7 @@ export default function HowItWorks() {
             className="font-black px-10 py-4 rounded-full transition-all hover:brightness-110 text-base"
             style={{ background: "#D4A853", color: "#1C1C1E", fontFamily: "var(--font-heebo)" }}
           >
-            התחל עכשיו — בחינם →
+            התחילו עכשיו — בחינם →
           </button>
         </motion.div>
       </div>
