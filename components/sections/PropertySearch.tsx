@@ -118,7 +118,7 @@ function PropertyCard({ c }: { c: Card }) {
           style={{ background: "#D4A853", color: "#1C1C1E" }}
         >
           <MessageCircle size={16} className="shrink-0" />
-          לתמונות ופרטים נוספים, דברו בוואטסאפ עם ניר מנהל מחלקת הקונים של מנגו נדל&quot;ן
+          לתמונות ופרטים נוספים, דברו בוואטסאפ עם ניר, סוכן הקונים של מנגו נדל&quot;ן
         </a>
       )}
     </div>
