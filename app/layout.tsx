@@ -7,7 +7,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://mango-realty-com.v
 
 export const metadata: Metadata = {
   title: {
-    default: "Mango Realty | נדל\"ן יוקרה באזורי הביקוש",
+    default: "Mango Realty | תיווך ושיווק נדל\"ן בכפר סבא, רעננה והוד השרון",
     template: "%s | Mango Realty",
   },
   description: "מנגו נדל\"ן — משרד תיווך נדל\"ן מוביל באזורי הביקוש בישראל. דירות, בתים, נדל\"ן מסחרי וקרקעות. סוכן קונים אישי לכל קונה.",
