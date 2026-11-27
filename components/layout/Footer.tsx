@@ -76,7 +76,8 @@ export default async function Footer() {
           <span>© 2025 Mango Realty. כל הזכויות שמורות.</span>
           <div className="flex gap-6">
             <a href="#" className="hover:text-[var(--color-luxury-black)]/50 transition-colors">תנאי שימוש</a>
-            <a href="#" className="hover:text-[var(--color-luxury-black)]/50 transition-colors">מדיניות פרטיות</a>
+            <a href="/privacy" className="hover:text-[var(--color-luxury-black)]/50 transition-colors">מדיניות פרטיות</a>
+            <a href="/accessibility" className="hover:text-[var(--color-luxury-black)]/50 transition-colors">הצהרת נגישות</a>
           </div>
         </div>
       </div>
