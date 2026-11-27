@@ -44,8 +44,27 @@ const orgJsonLd = {
     "addressLocality": "כפר סבא",
     "addressCountry": "IL",
   },
+  // Matches the Google Business Profile (checked 2026-11-27) so Google ties the
+  // site to the map listing. Keep in sync if the hours change there.
+  "geo": { "@type": "GeoCoordinates", "latitude": 32.1927156, "longitude": 34.8915782 },
+  "hasMap": "https://maps.google.com/?cid=3175930391217432481",
+  "openingHoursSpecification": [
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"],
+      "opens": "09:00",
+      "closes": "18:00",
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": "Friday",
+      "opens": "09:00",
+      "closes": "13:00",
+    },
+  ],
   "sameAs": [
     "https://www.instagram.com/mangorealty",
+    "https://maps.google.com/?cid=3175930391217432481",
   ],
 };
 
