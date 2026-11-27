@@ -63,7 +63,8 @@ const orgJsonLd = {
     },
   ],
   "sameAs": [
-    "https://www.instagram.com/mangorealty",
+    "https://www.instagram.com/amirnoy",
+    "https://www.facebook.com/mangorealty1",
     "https://maps.google.com/?cid=3175930391217432481",
   ],
 };
