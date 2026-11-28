@@ -24,8 +24,12 @@ export async function generateMetadata(
     .single();
   if (!data) return {};
 
-  const title       = `${data.neighborhood}, ${data.city}`;
-  const description = `מידע על שכונת ${data.neighborhood} ב${data.city} — תחבורה, חינוך, מסחר וניתוח שוק`;
+  // A neighborhood named like its city (e.g. "כפר סבא") shows the name once.
+  const sameAsCity  = data.neighborhood === data.city;
+  const title       = sameAsCity ? data.city : `${data.neighborhood}, ${data.city}`;
+  const description = sameAsCity
+    ? `מידע על ${data.city} — תחבורה, חינוך, מסחר וניתוח שוק`
+    : `מידע על שכונת ${data.neighborhood} ב${data.city} — תחבורה, חינוך, מסחר וניתוח שוק`;
   const image       = data.image_url || FALLBACK;
   const canonical   = `${SITE_URL}/neighborhoods/${id}`;
 
@@ -37,7 +41,7 @@ export async function generateMetadata(
       title,
       description,
       url: canonical,
-      images: [{ url: image, width: 1200, height: 630, alt: `${data.neighborhood}, ${data.city}` }],
+      images: [{ url: image, width: 1200, height: 630, alt: title }],
       locale: "he_IL",
       type: "website",
     },
@@ -49,7 +53,7 @@ export async function generateMetadata(
     },
     other: {
       "geo.region":    "IL",
-      "geo.placename": `${data.neighborhood}, ${data.city}`,
+      "geo.placename": title,
     },
   };
 }
@@ -89,7 +93,7 @@ export default async function NeighborhoodPage(
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Place",
-    "name": `${n.neighborhood}, ${n.city}`,
+    "name": n.neighborhood === n.city ? n.city : `${n.neighborhood}, ${n.city}`,
     "description": n.description || undefined,
     "image": n.image_url || undefined,
     "url": `${SITE_URL}/neighborhoods/${id}`,

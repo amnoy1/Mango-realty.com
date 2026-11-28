@@ -5,7 +5,7 @@ import PropertySearch from "./PropertySearch";
 const features = [
   { icon: Clock,         text: "זמין 24/7, בכל שעה" },
   { icon: Sparkles,      text: "מחפש נכסים לפי ההעדפות שלכם, בשפה חופשית" },
-  { icon: MessageCircle, text: "תמונות ופרטים נוספים ישירות בווצאפ" },
+  { icon: MessageCircle, text: "תמונות ופרטים נוספים ישירות בוואטסאפ" },
 ];
 
 export default function AIAgentSection() {
