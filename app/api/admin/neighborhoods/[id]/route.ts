@@ -1,6 +1,7 @@
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { NextRequest, NextResponse } from "next/server";
 import { isAdmin } from "@/lib/admin-auth";
+import { revalidatePath } from "next/cache";
 
 export async function PATCH(
   request: NextRequest,
@@ -16,8 +17,37 @@ export async function PATCH(
   const body = await request.json();
   const supabase = await createAdminClient();
 
+  // Renaming: the site matches a property to its neighborhood row by
+  // (city, neighborhood name), so the name must stay unique per city and
+  // properties carrying the old name move with it.
+  let rename: { city: string; from: string; to: string } | null = null;
+  if (typeof body.neighborhood === "string") {
+    const to = body.neighborhood.trim();
+    const { data: current } = await supabase.from("neighborhoods").select("city, neighborhood").eq("id", id).single();
+    if (!to || !current) return NextResponse.json({ error: "שם שכונה חסר" }, { status: 400 });
+    body.neighborhood = to;
+    if (to !== current.neighborhood) {
+      const { data: clash } = await supabase.from("neighborhoods").select("id")
+        .eq("city", current.city).eq("neighborhood", to).neq("id", id).limit(1);
+      if (clash && clash.length) {
+        return NextResponse.json({ error: `כבר קיימת שכונה בשם "${to}" ב${current.city}` }, { status: 409 });
+      }
+      rename = { city: current.city, from: current.neighborhood, to };
+    }
+  }
+
   const { error } = await supabase.from("neighborhoods").update(body).eq("id", id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+
+  // A row named like its city is the fallback for properties with no
+  // neighborhood; those are not renamed in bulk (they may be in any area).
+  if (rename && rename.from && rename.from !== rename.city) {
+    await supabase.from("properties").update({ neighborhood: rename.to })
+      .eq("city", rename.city).eq("neighborhood", rename.from);
+  }
+  if (rename) {
+    revalidatePath("/", "layout");
+  }
 
   return NextResponse.json({ success: true });
 }

@@ -91,6 +91,7 @@ export default function AdminDashboard({
   const [uploading, setUploading] = useState<string | null>(null);
   const [editNeighborhood, setEditNeighborhood] = useState<Neighborhood | null>(null);
   const [editForm, setEditForm] = useState({ description: "", transport: "", socioeconomic: "", commerce: "", schools: "" });
+  const [editName, setEditName] = useState("");
   const [savingNeighborhood, setSavingNeighborhood] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const pendingUpload = useRef<{ id: string; city: string; neighborhood: string } | null>(null);
@@ -302,6 +303,7 @@ export default function AdminDashboard({
 
   function openEdit(n: Neighborhood) {
     setEditNeighborhood(n);
+    setEditName(n.neighborhood || n.city);
     setEditForm({
       description:   n.description   ?? "",
       transport:     n.transport     ?? "",
@@ -315,11 +317,22 @@ export default function AdminDashboard({
     if (!editNeighborhood) return;
     setSavingNeighborhood(true);
     try {
-      await fetch(`/api/admin/neighborhoods/${editNeighborhood.id}`, {
+      const name = editName.trim();
+      const renamed = !!name && name !== (editNeighborhood.neighborhood || editNeighborhood.city);
+      const res = await fetch(`/api/admin/neighborhoods/${editNeighborhood.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...editForm, analysis_updated_at: new Date().toISOString() }),
+        body: JSON.stringify({
+          ...editForm,
+          ...(renamed ? { neighborhood: name } : {}),
+          analysis_updated_at: new Date().toISOString(),
+        }),
       });
+      if (!res.ok) {
+        const { error } = await res.json().catch(() => ({ error: "" }));
+        alert(error || "השמירה נכשלה");
+        return;
+      }
       setEditNeighborhood(null);
       router.refresh();
     } finally {
@@ -1047,6 +1060,16 @@ export default function AdminDashboard({
               <div className="text-sm text-gray-400 font-medium">{editNeighborhood.neighborhood || editNeighborhood.city}, {editNeighborhood.city}</div>
             </div>
             <div className="p-6 space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-gray-500 mb-1">שם השכונה</label>
+                <input
+                  type="text"
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[#F5A623]"
+                />
+                <p className="text-xs text-gray-400 mt-1">שינוי השם מעדכן גם נכסים בעיר הזו שרשומים עם השם הקודם.</p>
+              </div>
               {([
                 { key: "description",   label: "סיכום כללי" },
                 { key: "transport",     label: "תחבורה" },
