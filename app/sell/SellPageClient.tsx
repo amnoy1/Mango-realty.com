@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { useState } from "react";
 import { CheckCircle, ChevronDown, Home, Camera, Handshake, FileCheck } from "lucide-react";
 
@@ -56,6 +57,7 @@ export default function SellPageClient() {
         body: JSON.stringify(form),
       });
       if (!res.ok) throw new Error();
+      track("generate_lead", { form: "sell", city: form.city || undefined });
       setSuccess(true);
     } catch {
       setError("שגיאה בשליחה, אנא נסה שוב");

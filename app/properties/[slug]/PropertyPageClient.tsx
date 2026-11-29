@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import React, { useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -115,6 +116,7 @@ export default function PropertyPageClient({
     const phone = property.agent?.phone;
     if (!phone) return;
     const msg = `שלום, ראיתי את הנכס "${property.title}" ואשמח לשמוע פרטים נוספים.\n\nשמי: ${contactForm.name}\nטלפון: ${contactForm.phone}${contactForm.message ? `\n\n${contactForm.message}` : ""}`;
+    track("generate_lead", { form: "property_contact", property: property.slug });
     window.open(`${whatsappUrl(phone)}?text=${encodeURIComponent(msg)}`, "_blank");
     setContactSent(true);
   }

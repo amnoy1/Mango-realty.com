@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 import ConditionalNavbar from "@/components/layout/ConditionalNavbar";
 import { Analytics } from "@vercel/analytics/react";
+import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
+import CookieBanner from "@/components/analytics/CookieBanner";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://mango-realty-com.vercel.app";
 
@@ -85,6 +87,8 @@ export default function RootLayout({
         <ConditionalNavbar />
         {children}
         <Analytics />
+        <GoogleAnalytics />
+        <CookieBanner />
       </body>
     </html>
   );

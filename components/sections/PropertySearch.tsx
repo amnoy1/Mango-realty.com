@@ -1,4 +1,5 @@
 "use client";
+import { track } from "@/lib/analytics";
 import { useState, useEffect, useRef } from "react";
 import { Search, Loader2, ShieldCheck, ArrowUpDown, Car, Package, Sun, MessageCircle } from "lucide-react";
 
@@ -160,6 +161,8 @@ export default function PropertySearch() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "החיפוש נכשל");
       setResult(data);
+      // No personal data to Google: long digit runs (phone numbers) are masked.
+      track("nir_search", { search_term: q.replace(/\d[\d\s-]{5,}\d/g, "#").slice(0, 100) });
     } catch (err) {
       setError(err instanceof Error ? err.message : "החיפוש נכשל");
     } finally {
