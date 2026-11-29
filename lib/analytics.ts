@@ -5,7 +5,7 @@
 //
 // The measurement ID is public (it ships in every page anyway), so it lives
 // here rather than in an env var. Empty = analytics off.
-export const GA_ID = "";
+export const GA_ID = "G-3CKFY3MJZE";
 
 export const CONSENT_KEY = "mango_cookie_consent_v1"; // "granted" | "denied"
 export const CONSENT_EVENT = "mango:consent";
