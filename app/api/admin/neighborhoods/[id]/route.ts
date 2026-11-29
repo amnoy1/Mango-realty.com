@@ -45,9 +45,9 @@ export async function PATCH(
     await supabase.from("properties").update({ neighborhood: rename.to })
       .eq("city", rename.city).eq("neighborhood", rename.from);
   }
-  if (rename) {
-    revalidatePath("/", "layout");
-  }
+  // Public pages are cached for 5 minutes; refresh them so an admin save
+  // (new image, edited text, rename) shows up right away.
+  revalidatePath("/", "layout");
 
   return NextResponse.json({ success: true });
 }
@@ -66,6 +66,8 @@ export async function DELETE(
   const supabase = await createAdminClient();
   const { error } = await supabase.from("neighborhoods").delete().eq("id", id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+
+  revalidatePath("/", "layout");
 
   return NextResponse.json({ success: true });
 }
