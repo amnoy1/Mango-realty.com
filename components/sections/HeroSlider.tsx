@@ -5,9 +5,6 @@ import { Sparkles, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { NIR_SEARCH_EVENT } from "./PropertySearch";
 
-// Amir updates this list from time to time (currently: the Sharon area).
-const CITIES = ["כפר סבא", "הוד השרון", "רעננה"];
-
 // Typed one character at a time inside the empty field, to show visitors they
 // can write to Nir in free language.
 // Detailed, the way real buyers write (Amir, 2026-11-22): 5-6 full requests,
@@ -112,12 +109,6 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
         >
           מצאו את הנכס<br />
           <span style={{ color: "#e8c86a" }}>שחלמתם עליו</span>
-          <span
-            className="block font-bold text-white/85 mt-2"
-            style={{ fontSize: "clamp(0.95rem, 1.5vw, 1.2rem)", lineHeight: 1.4, letterSpacing: "0.01em" }}
-          >
-            שיווק נדל&quot;ן באזורי הביקוש
-          </span>
         </h1>
 
         <p className="mb-7 font-black text-white" style={{ fontSize: "clamp(0.95rem, 1.4vw, 1.15rem)", fontFamily: "var(--font-heebo)", textShadow: "0 2px 12px rgba(0,0,0,0.4)" }}>
@@ -200,16 +191,14 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
         </form>
         </div>{/* end tabs+searchbar wrapper */}
 
-        {/* Quick city links */}
-        <div className="mt-3.5 flex flex-wrap gap-x-3 gap-y-1 items-center text-[11px] text-white/35">
-          <span>פופולרי:</span>
-          {CITIES.map((c) => (
-            <button key={c} onClick={() => { setCity(c); askNir(c); }}
-              className="text-white/50 hover:text-[#e8c86a] transition-colors">
-              {c}
-            </button>
-          ))}
-        </div>
+        {/* Service areas (Amir 2026-11-30). Replaced the "פופולרי:" city chips.
+            Each city becomes a link to its city page once those pages exist. */}
+        <p
+          className="mt-3.5 font-bold text-white/85"
+          style={{ fontSize: "clamp(0.85rem, 1.2vw, 1rem)", lineHeight: 1.4, textShadow: "0 2px 12px rgba(0,0,0,0.4)" }}
+        >
+          שיווק נדל&quot;ן בכפר סבא, רעננה, הרצליה והוד השרון
+        </p>
       </div>
 
       {/* Slide dots */}
