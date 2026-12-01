@@ -19,6 +19,9 @@ export const MIN_SAMPLE = 5;
 const FRESH_DAYS = 60;
 const MIN_PRICE = 500_000; // below this it is a typo or a rental, not a sale
 const NON_RESIDENTIAL = new Set(["מגרש", "מחסן", "חנות", "משרד", "חניה"]);
+// The per-room table is apartments only (Amir, 2026-12-01): houses and villas
+// often arrive with a wrong room count and pull a room bucket up.
+const HOUSES = new Set(["בית", "וילה", "קוטג'", "קוטג", "בית פרטי", "דו משפחתי", "דו-משפחתי", "חד משפחתי", "משק"]);
 
 export interface RoomStat { label: string; count: number; median: number | null }
 export interface MarketStats {
@@ -51,7 +54,7 @@ function compute(rows: Row[]): MarketStats {
   const perSqm = rows.filter((r) => r.area_sqm && r.area_sqm >= 30).map((r) => r.price! / r.area_sqm!);
   const byRooms: RoomStat[] = [];
   for (const b of BUCKETS) {
-    const inB = rows.filter((r) => r.rooms != null && b.test(r.rooms)).map((r) => r.price!);
+    const inB = rows.filter((r) => r.rooms != null && b.test(r.rooms) && !HOUSES.has(r.property_type!)).map((r) => r.price!);
     if (inB.length >= MIN_SAMPLE) byRooms.push({ label: b.label, count: inB.length, median: median(inB) });
   }
   return {
