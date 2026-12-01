@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 import { CITIES, getCity } from "@/lib/cities";
 import { getCityStats, formatPrice } from "@/lib/market-stats";
 import MarketStatsBox from "@/components/market/MarketStatsBox";
+import { IMAGE_CREDITS } from "@/lib/image-credits";
 import PropertyCard, { type Property } from "@/components/ui/PropertyCard";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://mango-realty-com.vercel.app";
@@ -54,7 +55,7 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
   const pageByName = new Map((pages || []).map((p) => [p.neighborhood, p]));
   const hoods = [...new Set((streets || []).map((s) => s.neighborhood).filter(Boolean))]
     .sort((a, b) => (stats.counts[b] || 0) - (stats.counts[a] || 0) || a.localeCompare(b, "he"));
-  const heroImage = (pages || []).find((p) => p.image_url)?.image_url || FALLBACK;
+  const heroImage = c.heroImage || (pages || []).find((p) => p.image_url)?.image_url || FALLBACK;
 
   const ourProps: Property[] = (props || []).map((p) => ({
     id: p.id, slug: p.slug, title: p.title, price: p.updated_price || p.price || 0,
@@ -98,6 +99,16 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
             <h1 className="text-4xl md:text-5xl font-black text-white drop-shadow-lg">נדל&quot;ן ב{c.name}</h1>
             <p className="text-white/85 mt-2 max-w-2xl text-sm md:text-base">{c.tagline}</p>
           </div>
+          {IMAGE_CREDITS[heroImage] && (
+            <a
+              href={IMAGE_CREDITS[heroImage].source}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="absolute bottom-2 left-3 text-[10px] text-white/70 hover:text-white drop-shadow"
+            >
+              צילום: {IMAGE_CREDITS[heroImage].artist} · {IMAGE_CREDITS[heroImage].license} · ויקימדיה
+            </a>
+          )}
         </div>
 
         <div className="max-w-3xl mx-auto px-4 py-10">

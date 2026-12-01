@@ -62,7 +62,7 @@ export default async function NeighborhoodsPage() {
   const guides = await Promise.all(guideCities.map(async (c) => {
     const rows = all.filter((n) => n.city === c.name).sort(byName);
     const stats = await getCityStats(c.name);
-    return { c, rows, stats: stats.city, image: rows.find((r) => r.image_url)?.image_url || FALLBACK };
+    return { c, rows, stats: stats.city, image: c.heroImage || rows.find((r) => r.image_url)?.image_url || FALLBACK };
   }));
 
   const guideNames = new Set(guideCities.map((c) => c.name));

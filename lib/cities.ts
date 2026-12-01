@@ -16,6 +16,7 @@ export interface CityContent {
   slug: string;
   name: string;
   tagline: string;
+  heroImage?: string; // chosen by Amir; falls back to the first neighborhood photo
   intro: string;
   sections: CitySection[];
   realEstate: string;
@@ -26,6 +27,7 @@ export const CITIES: CityContent[] = [
   {
     slug: "kfar-saba",
     name: "כפר סבא",
+    heroImage: "https://sgrphwunigmsdtbmilgd.supabase.co/storage/v1/object/public/property-images/neighborhoods/1796139068684-commons-28.jpg", // מרכז העיר צפון (Amir, 2026-12-01)
     tagline: "עיר ירוקה ומבוססת בלב השרון, עם רכבת, כביש 4 ואזורי תעסוקה מובילים",
     intro:
       "כפר סבא היא אחת הערים המבוקשות בשרון: כ-100 אלף תושבים, אוכלוסייה מבוססת, מרכז עירוני חי ושכונות ירוקות ושקטות. היא שוכנת בין רעננה להוד השרון, במרחק נסיעה קצר מתל אביב ומאזורי ההייטק של הרצליה ורעננה, ומשלבת איכות חיים של עיר בינונית עם תשתיות של עיר גדולה.",
