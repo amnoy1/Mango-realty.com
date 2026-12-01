@@ -7,7 +7,8 @@
 // - Asking prices, not deal prices. The page must say so.
 // - No min/max (in a small neighborhood the top price points at one specific
 //   penthouse) and no price drops / previous_price (never reveal seller-side
-//   pressure). Median only.
+//   pressure).
+// - Average (mean), not median (Amir, 2026-12-01).
 // - A figure is shown only when it rests on at least MIN_SAMPLE listings.
 // - Same freshness as Nir's public search: seen in the groups in the last 60 days.
 //
@@ -23,25 +24,23 @@ const NON_RESIDENTIAL = new Set(["מגרש", "מחסן", "חנות", "משרד",
 // often arrive with a wrong room count and pull a room bucket up.
 const HOUSES = new Set(["בית", "וילה", "קוטג'", "קוטג", "בית פרטי", "דו משפחתי", "דו-משפחתי", "חד משפחתי", "משק"]);
 
-export interface RoomStat { label: string; count: number; median: number | null }
+export interface RoomStat { label: string; count: number; average: number | null }
 export interface MarketStats {
   count: number;              // fresh residential listings with a price
-  median: number | null;      // median asking price (null if count < MIN_SAMPLE)
-  medianPerSqm: number | null;
+  average: number | null;     // average asking price (null if count < MIN_SAMPLE)
+  averagePerSqm: number | null;
   byRooms: RoomStat[];        // only buckets that reach MIN_SAMPLE
 }
 
 interface Row { city: string | null; neighborhood: string | null; property_type: string | null; price: number | null; rooms: number | null; area_sqm: number | null }
 
-function median(xs: number[]): number | null {
+function mean(xs: number[]): number | null {
   if (!xs.length) return null;
-  const s = [...xs].sort((a, b) => a - b);
-  const m = Math.floor(s.length / 2);
-  return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2);
+  return Math.round(xs.reduce((a, b) => a + b, 0) / xs.length);
 }
 
 // Whole rooms only (Amir, 2026-12-01): a 3.5 counts with the 3s, and so on.
-// Under 3 rooms is left out of the table (still in the overall median).
+// Under 3 rooms is left out of the table (still in the overall average).
 const BUCKETS: { label: string; test: (r: number) => boolean }[] = [
   { label: "3 חדרים",       test: (r) => r >= 3 && r < 4 },
   { label: "4 חדרים",       test: (r) => r >= 4 && r < 5 },
@@ -55,12 +54,12 @@ function compute(rows: Row[]): MarketStats {
   const byRooms: RoomStat[] = [];
   for (const b of BUCKETS) {
     const inB = rows.filter((r) => r.rooms != null && b.test(r.rooms) && !HOUSES.has(r.property_type!)).map((r) => r.price!);
-    if (inB.length >= MIN_SAMPLE) byRooms.push({ label: b.label, count: inB.length, median: median(inB) });
+    if (inB.length >= MIN_SAMPLE) byRooms.push({ label: b.label, count: inB.length, average: mean(inB) });
   }
   return {
     count: rows.length,
-    median: rows.length >= MIN_SAMPLE ? median(prices) : null,
-    medianPerSqm: perSqm.length >= MIN_SAMPLE ? Math.round(median(perSqm)! / 100) * 100 : null,
+    average: rows.length >= MIN_SAMPLE ? mean(prices) : null,
+    averagePerSqm: perSqm.length >= MIN_SAMPLE ? Math.round(mean(perSqm)! / 100) * 100 : null,
     byRooms,
   };
 }

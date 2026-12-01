@@ -67,7 +67,7 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
   const faq = [
     ...(four ? [{
       q: `כמה עולה דירת 4 חדרים ב${c.name}?`,
-      a: `לפי ${four.count} דירות 4–4.5 חדרים המוצעות כעת למכירה ב${c.name}, המחיר המבוקש החציוני הוא כ-${formatPrice(four.median!)}. זהו מחיר שיווק, לא מחיר עסקה.`,
+      a: `לפי ${four.count} דירות 4 חדרים המוצעות כעת למכירה ב${c.name}, המחיר המבוקש הממוצע הוא כ-${formatPrice(four.average!)}. זהו מחיר שיווק, לא מחיר עסקה.`,
     }] : []),
     ...c.faq,
   ];
