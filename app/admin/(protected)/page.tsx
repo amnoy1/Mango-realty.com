@@ -80,6 +80,8 @@ export default async function AdminPage({
   let whatsAppProperties: any = [];
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let streetNeighborhoods: any = [];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let neighborhoodIndex: any = [];
 
   switch (initialTab) {
     case "agents":
@@ -93,6 +95,10 @@ export default async function AdminPage({
         .from("neighborhoods")
         .select("id, city, neighborhood, description, transport, socioeconomic, commerce, schools, image_url, analysis_updated_at")
         .order("city"));
+      ({ data: neighborhoodIndex } = await supabase
+        .from("street_neighborhoods")
+        .select("city, neighborhood")
+        .limit(10000));
       break;
     case "leads":
       ({ data: sellerLeads } = await supabase
@@ -126,6 +132,7 @@ export default async function AdminPage({
       properties={properties ?? []}
       agents={agents ?? []}
       neighborhoods={neighborhoods ?? []}
+      neighborhoodIndex={neighborhoodIndex ?? []}
       sellerLeads={sellerLeads ?? []}
       whatsAppProperties={whatsAppProperties ?? []}
       streetNeighborhoods={streetNeighborhoods ?? []}

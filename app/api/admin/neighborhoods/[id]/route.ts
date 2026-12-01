@@ -27,6 +27,13 @@ export async function PATCH(
     if (!to || !current) return NextResponse.json({ error: "שם שכונה חסר" }, { status: 400 });
     body.neighborhood = to;
     if (to !== current.neighborhood) {
+      // One index of names (Amir 2026-12-01): only a name that exists for
+      // this city in the "רחובות" tab (street_neighborhoods) is allowed.
+      const { data: inIndex } = await supabase.from("street_neighborhoods").select("id")
+        .eq("city", current.city).eq("neighborhood", to).limit(1);
+      if (!inIndex || !inIndex.length) {
+        return NextResponse.json({ error: `"${to}" לא מופיע ברשימת השכונות של ${current.city} בטאב "רחובות"` }, { status: 400 });
+      }
       const { data: clash } = await supabase.from("neighborhoods").select("id")
         .eq("city", current.city).eq("neighborhood", to).neq("id", id).limit(1);
       if (clash && clash.length) {

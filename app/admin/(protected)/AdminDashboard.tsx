@@ -73,11 +73,15 @@ const FALLBACK = "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w
 const AGENT_FALLBACK = "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=100&q=60";
 
 export default function AdminDashboard({
-  properties, agents, neighborhoods, sellerLeads, whatsAppProperties, streetNeighborhoods, isFullAdmin, agentName, initialTab,
+  properties, agents, neighborhoods, neighborhoodIndex = [], sellerLeads, whatsAppProperties, streetNeighborhoods, isFullAdmin, agentName, initialTab,
 }: {
   properties: Property[];
   agents: Agent[];
   neighborhoods: Neighborhood[];
+  // The one list of allowed neighborhood names (Amir 2026-12-01): the distinct
+  // (city, neighborhood) pairs of the "רחובות" tab. A page can only be named
+  // from it, so pages, stats, the WhatsApp parser and Nir share one spelling.
+  neighborhoodIndex?: { city: string; neighborhood: string }[];
   sellerLeads: SellerLead[];
   whatsAppProperties: WhatsAppProperty[];
   streetNeighborhoods: StreetNeighborhood[];
@@ -1062,13 +1066,30 @@ export default function AdminDashboard({
             <div className="p-6 space-y-4">
               <div>
                 <label className="block text-xs font-bold text-gray-500 mb-1">שם השכונה</label>
-                <input
-                  type="text"
-                  value={editName}
-                  onChange={(e) => setEditName(e.target.value)}
-                  className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[#F5A623]"
-                />
-                <p className="text-xs text-gray-400 mt-1">שינוי השם מעדכן גם נכסים בעיר הזו שרשומים עם השם הקודם.</p>
+                {(() => {
+                  const current = editNeighborhood.neighborhood || editNeighborhood.city;
+                  const allowed = [...new Set(neighborhoodIndex
+                    .filter((r) => r.city === editNeighborhood.city)
+                    .map((r) => r.neighborhood))].sort((a, b) => a.localeCompare(b, "he"));
+                  const currentOk = allowed.includes(current);
+                  return (
+                    <>
+                      <select
+                        value={editName}
+                        onChange={(e) => setEditName(e.target.value)}
+                        className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#F5A623]"
+                      >
+                        {!currentOk && <option value={current}>{current} (השם הנוכחי, לא ברשימה)</option>}
+                        {allowed.map((n) => <option key={n} value={n}>{n}</option>)}
+                      </select>
+                      <p className="text-xs text-gray-400 mt-1">
+                        {allowed.length === 0
+                          ? `אין עדיין שכונות של ${editNeighborhood.city} בטאב "רחובות". כדי לתת שם, הוסיפו שם קודם רחוב ושכונה.`
+                          : `השמות מגיעים מטאב "רחובות". שכונה חסרה? מוסיפים אותה שם. שינוי השם מעדכן גם נכסים בעיר הזו שרשומים עם השם הקודם.`}
+                      </p>
+                    </>
+                  );
+                })()}
               </div>
               {([
                 { key: "description",   label: "סיכום כללי" },

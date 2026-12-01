@@ -6,6 +6,10 @@ import { ArrowRight, MapPin } from "lucide-react";
 import NeighborhoodSection from "@/components/properties/NeighborhoodSection";
 import type { Metadata } from "next";
 import type { NeighborhoodData } from "@/lib/neighborhood";
+import { getNeighborhoodStats } from "@/lib/market-stats";
+import { CITIES } from "@/lib/cities";
+import MarketStatsBox from "@/components/market/MarketStatsBox";
+import PropertyCard, { type Property } from "@/components/ui/PropertyCard";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://mango-realty-com.vercel.app";
 const FALLBACK = "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=600&q=80";
@@ -79,6 +83,22 @@ export default async function NeighborhoodPage(
 
   if (!n) notFound();
 
+  // Live asking-price stats + our own listings in this neighborhood.
+  const sameAsCity = n.neighborhood === n.city;
+  const [stats, { data: props }] = await Promise.all([
+    sameAsCity ? Promise.resolve(null) : getNeighborhoodStats(n.city, n.neighborhood),
+    supabase.from("properties")
+      .select("id, slug, title, price, updated_price, rooms, area_sqm, city, neighborhood, images, status")
+      .eq("city", n.city).eq("neighborhood", n.neighborhood).eq("status", "active")
+      .order("published_at", { ascending: false }).limit(6),
+  ]);
+  const ourProps: Property[] = (props || []).map((p) => ({
+    id: p.id, slug: p.slug, title: p.title, price: p.updated_price || p.price || 0,
+    rooms: p.rooms || 0, area: p.area_sqm || 0, city: p.city || "", neighborhood: p.neighborhood || "",
+    image: p.images?.[0] || FALLBACK,
+  }));
+  const cityPage = CITIES.find((c) => c.name === n.city);
+
   const neighborhoodData: NeighborhoodData = {
     city:          n.city,
     neighborhood:  n.neighborhood,
@@ -147,6 +167,26 @@ export default async function NeighborhoodPage(
       {/* Content */}
       <div className="max-w-3xl mx-auto px-4 py-10">
         <NeighborhoodSection data={neighborhoodData} />
+
+        {stats && stats.count > 0 && <MarketStatsBox stats={stats} place={n.neighborhood} />}
+
+        {ourProps.length > 0 && (
+          <section className="mt-12 pt-10 border-t border-black/8">
+            <h2 className="text-xl font-black text-[var(--color-luxury-black)] mb-6">הנכסים שלנו ב{n.neighborhood}</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              {ourProps.map((p) => <PropertyCard key={p.id} property={p} />)}
+            </div>
+          </section>
+        )}
+
+        {cityPage && (
+          <Link
+            href={`/cities/${cityPage.slug}`}
+            className="mt-10 inline-flex items-center gap-2 text-sm font-bold text-[var(--color-gold)] hover:underline"
+          >
+            כל השכונות ומדריך העיר {cityPage.name}
+          </Link>
+        )}
 
         {/* Other neighborhoods */}
         {!!others?.length && (
