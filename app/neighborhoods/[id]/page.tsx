@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 import { getNeighborhoodStats } from "@/lib/market-stats";
 import { CITIES } from "@/lib/cities";
 import MarketStatsBox from "@/components/market/MarketStatsBox";
+import { IMAGE_CREDITS } from "@/lib/image-credits";
 import PropertyCard, { type Property } from "@/components/ui/PropertyCard";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://mango-realty-com.vercel.app";
@@ -157,6 +158,17 @@ export default async function NeighborhoodPage(
           </div>
           <h1 className="text-4xl md:text-5xl font-black text-white drop-shadow-lg">{n.neighborhood}</h1>
         </div>
+
+        {n.image_url && IMAGE_CREDITS[n.image_url] && (
+          <a
+            href={IMAGE_CREDITS[n.image_url].source}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="absolute bottom-2 left-3 text-[10px] text-white/70 hover:text-white drop-shadow"
+          >
+            צילום: {IMAGE_CREDITS[n.image_url].artist} · {IMAGE_CREDITS[n.image_url].license} · ויקימדיה
+          </a>
+        )}
       </div>
 
       {/* Content */}
