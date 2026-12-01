@@ -37,10 +37,12 @@ function median(xs: number[]): number | null {
   return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2);
 }
 
+// Whole rooms only (Amir, 2026-12-01): a 3.5 counts with the 3s, and so on.
+// Under 3 rooms is left out of the table (still in the overall median).
 const BUCKETS: { label: string; test: (r: number) => boolean }[] = [
-  { label: "עד 3.5 חדרים", test: (r) => r < 4 },
-  { label: "4–4.5 חדרים",  test: (r) => r >= 4 && r < 5 },
-  { label: "5–5.5 חדרים",  test: (r) => r >= 5 && r < 6 },
+  { label: "3 חדרים",       test: (r) => r >= 3 && r < 4 },
+  { label: "4 חדרים",       test: (r) => r >= 4 && r < 5 },
+  { label: "5 חדרים",       test: (r) => r >= 5 && r < 6 },
   { label: "6 חדרים ומעלה", test: (r) => r >= 6 },
 ];
 

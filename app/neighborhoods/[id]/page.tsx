@@ -2,10 +2,8 @@ import { createPublicClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, MapPin } from "lucide-react";
-import NeighborhoodSection from "@/components/properties/NeighborhoodSection";
+import { ArrowRight, MapPin, Bus, TrendingUp, ShoppingBag, GraduationCap, Info } from "lucide-react";
 import type { Metadata } from "next";
-import type { NeighborhoodData } from "@/lib/neighborhood";
 import { getNeighborhoodStats } from "@/lib/market-stats";
 import { CITIES } from "@/lib/cities";
 import MarketStatsBox from "@/components/market/MarketStatsBox";
@@ -99,16 +97,13 @@ export default async function NeighborhoodPage(
   }));
   const cityPage = CITIES.find((c) => c.name === n.city);
 
-  const neighborhoodData: NeighborhoodData = {
-    city:          n.city,
-    neighborhood:  n.neighborhood,
-    description:   n.description,
-    transport:     n.transport,
-    socioeconomic: n.socioeconomic,
-    commerce:      n.commerce,
-    schools:       n.schools,
-    image_url:     n.image_url,
-  };
+  // Same open format as the city page: every topic shown, no accordion.
+  const topics = [
+    { key: "transport",     icon: Bus,           title: "תחבורה",               body: n.transport },
+    { key: "socioeconomic", icon: TrendingUp,    title: "חתך סוציו-אקונומי",    body: n.socioeconomic },
+    { key: "commerce",      icon: ShoppingBag,   title: "תעסוקה, מסחר ובידור", body: n.commerce },
+    { key: "schools",       icon: GraduationCap, title: "חינוך",                body: n.schools },
+  ].filter((t) => t.body);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -166,7 +161,27 @@ export default async function NeighborhoodPage(
 
       {/* Content */}
       <div className="max-w-3xl mx-auto px-4 py-10">
-        <NeighborhoodSection data={neighborhoodData} />
+        {n.description && (
+          <p className="text-[var(--color-luxury-black)]/75 leading-relaxed text-[1.02rem]">{n.description}</p>
+        )}
+
+        {topics.length > 0 && (
+          <div className="mt-10 space-y-8">
+            {topics.map(({ key, icon: Icon, title, body }) => (
+              <section key={key}>
+                <div className="flex items-center gap-2 mb-2">
+                  <Icon size={16} className="text-[var(--color-gold)]" />
+                  <h2 className="text-lg font-black text-[var(--color-luxury-black)]">{title}</h2>
+                </div>
+                <p className="text-[var(--color-luxury-black)]/70 leading-relaxed text-[0.95rem]">{body}</p>
+              </section>
+            ))}
+            <div className="flex items-start gap-1.5 text-[10px] text-[var(--color-luxury-black)]/30">
+              <Info size={10} className="mt-0.5 shrink-0" />
+              <span>מידע על השכונה נאסף אוטומטית על-ידי בינה מלאכותית ועשוי להשתנות. מעודכן כל 6 חודשים.</span>
+            </div>
+          </div>
+        )}
 
         {stats && stats.count > 0 && <MarketStatsBox stats={stats} place={n.neighborhood} />}
 

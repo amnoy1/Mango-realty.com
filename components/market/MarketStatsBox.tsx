@@ -36,7 +36,7 @@ export default function MarketStatsBox({ stats, place }: { stats: MarketStats; p
               <caption className="sr-only">מחיר מבוקש חציוני לפי מספר חדרים</caption>
               <thead>
                 <tr className="text-[var(--color-luxury-black)]/45 text-xs">
-                  <th scope="col" className="text-right font-semibold pb-2">גודל דירה</th>
+                  <th scope="col" className="text-right font-semibold pb-2">מספר חדרים</th>
                   <th scope="col" className="text-right font-semibold pb-2">נכסים בשוק</th>
                   <th scope="col" className="text-right font-semibold pb-2">מחיר מבוקש חציוני</th>
                 </tr>
