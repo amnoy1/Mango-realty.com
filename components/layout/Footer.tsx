@@ -4,7 +4,7 @@ import { createPublicClient } from "@/lib/supabase/server";
 
 const NAV = [
   { label: "נכסים למכירה", href: "/properties" },
-  { label: "שכונות", href: "/neighborhoods" },
+  { label: "מדריכים", href: "/neighborhoods" },
   { label: "הצוות", href: "/team" },
   { label: "אודות", href: "#" },
 ];
