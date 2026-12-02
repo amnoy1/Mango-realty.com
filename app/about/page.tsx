@@ -103,7 +103,7 @@ export default function AboutPage() {
           <h2 className="text-2xl font-black text-[var(--color-luxury-black)] mt-14 mb-6">למה מנגו</h2>
           <div className="grid gap-5 md:grid-cols-2">
             {PILLARS.map(({ icon: Icon, title, body }) => (
-              <section key={title} className="rounded-2xl bg-white p-6 border-t-2 border-[var(--color-gold)]">
+              <section key={title} className="rounded-2xl bg-white p-6 border border-[var(--color-luxury-black)]/10">
                 <Icon size={22} className="text-[var(--color-gold)] mb-3" aria-hidden />
                 <h3 className="text-lg font-black text-[var(--color-luxury-black)] mb-2">{title}</h3>
                 <p className="text-[var(--color-luxury-black)]/70 leading-relaxed text-[0.95rem]">{body}</p>
