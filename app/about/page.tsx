@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { BarChart3, Handshake, Megaphone, KeyRound, Scale, MapPin } from "lucide-react";
+import { BarChart3, Handshake, Megaphone, KeyRound, MapPin } from "lucide-react";
 import { IMAGE_CREDITS } from "@/lib/image-credits";
+import Stats from "@/components/sections/Stats";
 
 // "אודות" (Amir, 2026-12-02). Every sentence below is Amir's approved wording;
 // the numbers are his real figures (500+ deals is backed by his own deal log).
@@ -19,13 +20,6 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   openGraph: { title: "אודות מנגו נדל\"ן", description: DESCRIPTION, url: `${SITE_URL}/about`, locale: "he_IL", type: "website" },
 };
-
-const STATS = [
-  { value: "2017", label: "שנת הקמה" },
-  { value: "500+", label: "עסקאות מוצלחות" },
-  { value: "200+", label: "נכסים למכירה" },
-  { value: "100+", label: "סוכנים שהכשרנו" },
-];
 
 const PILLARS = [
   {
@@ -90,20 +84,7 @@ export default function AboutPage() {
           )}
         </div>
 
-        {/* Stats band */}
-        <div className="bg-[var(--color-luxury-black)]">
-          <dl className="max-w-5xl mx-auto px-4 py-8 grid grid-cols-2 md:grid-cols-4 gap-y-6">
-            {STATS.map((s) => (
-              <div key={s.label} className="text-center">
-                <dt className="sr-only">{s.label}</dt>
-                <dd>
-                  <span className="block text-3xl md:text-4xl font-black text-[var(--color-gold)]" dir="ltr">{s.value}</span>
-                  <span className="block text-white/70 text-sm mt-1">{s.label}</span>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        <Stats withFounded />
 
         <div className="max-w-3xl mx-auto px-4 py-12">
           {/* Intro */}
@@ -132,13 +113,10 @@ export default function AboutPage() {
 
           {/* Professional network */}
           <section className="mt-14 rounded-2xl bg-[var(--color-luxury-black)] text-white p-7 md:p-9">
-            <div className="flex items-center gap-2 mb-3">
-              <Scale size={20} className="text-[var(--color-gold)]" aria-hidden />
-              <h2 className="text-xl font-black">הנבחרת שמאחורינו</h2>
-            </div>
+            <h2 className="text-xl font-black mb-3">הנבחרת שמאחורינו</h2>
             <p className="text-white/80 leading-relaxed">
-              בעסקה מורכבת אנחנו לא מנחשים. בשאלות של מיסוי, משפט ואדריכלות אנחנו עובדים עם אנשי מקצוע מהשורה
-              הראשונה, כך שכל היבט בעסקה נבדק על ידי מי שזה התחום שלו.
+              אנו עובדים עם אנשי מקצוע מהשורה הראשונה: כל ההיבטים המשפטיים והיבטי המיסוי, ובמידת הצורך גם
+              ההיבטים האדריכליים וההנדסיים, מטופלים על ידי מומחים בתחומם.
             </p>
           </section>
 
