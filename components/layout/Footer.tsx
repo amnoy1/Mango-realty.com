@@ -6,7 +6,7 @@ const NAV = [
   { label: "נכסים למכירה", href: "/properties" },
   { label: "מדריכים", href: "/neighborhoods" },
   { label: "הצוות", href: "/team" },
-  { label: "אודות", href: "#" },
+  { label: "אודות", href: "/about" },
 ];
 
 export default async function Footer() {

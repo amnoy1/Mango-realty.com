@@ -29,12 +29,15 @@ export const metadata: Metadata = {
 const orgJsonLd = {
   "@context": "https://schema.org",
   "@type": "RealEstateAgent",
+  "@id": `${SITE_URL}/#org`,
   "name": "Mango Realty",
   "alternateName": "מנגו נדל\"ן",
   "url": SITE_URL,
   "logo": `${SITE_URL}/logo.png`,
   "description": "משרד תיווך נדל\"ן מוביל באזורי הביקוש בישראל. דירות, בתים, נדל\"ן מסחרי וקרקעות.",
   "telephone": "+972-52-540-3338",
+  "foundingDate": "2017",
+  "founder": { "@type": "Person", "name": "אמיר נוי" },
   "areaServed": [
     { "@type": "City", "name": "כפר סבא" },
     { "@type": "City", "name": "רעננה" },

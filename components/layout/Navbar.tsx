@@ -42,6 +42,7 @@ export default function Navbar() {
           <Link href="/properties" className="hover:text-[var(--color-gold)] transition-colors">נכסים</Link>
           <Link href="/neighborhoods" className="hover:text-[var(--color-gold)] transition-colors">מדריכים</Link>
           <Link href="/team" className="hover:text-[var(--color-gold)] transition-colors">הצוות</Link>
+          <Link href="/about" className="hover:text-[var(--color-gold)] transition-colors">אודות</Link>
           <Link href={isHome ? "#agent" : "/#agent"} className="hover:text-[var(--color-gold)] transition-colors">סוכן הקונים</Link>
           <Link
             href="/sell"
@@ -73,6 +74,7 @@ export default function Navbar() {
           <Link href="/properties" onClick={() => setOpen(false)}>נכסים</Link>
           <Link href="/neighborhoods" onClick={() => setOpen(false)}>מדריכים</Link>
           <Link href="/team" onClick={() => setOpen(false)}>הצוות</Link>
+          <Link href="/about" onClick={() => setOpen(false)}>אודות</Link>
           <Link href={isHome ? "#agent" : "/#agent"} onClick={() => setOpen(false)}>סוכן הקונים</Link>
           <Link href="/sell" onClick={() => setOpen(false)} className="font-bold" style={{ color: "var(--color-gold)" }}>חושבים למכור?</Link>
           <a href="tel:+972525403338" className="flex items-center gap-2 font-bold text-[var(--color-luxury-black)]">
