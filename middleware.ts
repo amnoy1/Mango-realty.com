@@ -1,5 +1,6 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isAdmin } from "@/lib/admin-auth";
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -39,7 +40,9 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL("/admin/login", request.url));
   }
 
-  if (user.email !== "amir@mango-realty.com") {
+  // Same allow-list as the admin layout and API routes (lib/admin-auth.ts):
+  // Amir + agents (Dor). Was hardcoded to Amir only, so agents bounced to "/".
+  if (!isAdmin(user.email)) {
     return NextResponse.redirect(new URL("/", request.url));
   }
 
