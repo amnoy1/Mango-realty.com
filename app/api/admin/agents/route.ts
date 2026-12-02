@@ -43,6 +43,9 @@ export async function POST(request: NextRequest) {
       license_number: body.license_number || null,
       city:           body.city           || null,
       photo_position: body.photo_position || "top",
+      // The Mango dashboard (Amir 2026-12-02); columns from nir-buyers-agent sql/022.
+      work_areas:       Array.isArray(body.work_areas) ? body.work_areas : [],
+      dashboard_access: !!body.dashboard_access,
     })
     .select()
     .single();

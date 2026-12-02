@@ -3,7 +3,7 @@
 import AgentForm from "@/components/admin/AgentForm";
 
 export default function NewAgentPage() {
-  async function handleSubmit(data: { first_name: string; last_name: string; phone: string; email: string; photo_url: string; bio: string }) {
+  async function handleSubmit(data: object) {
     const res = await fetch("/api/admin/agents", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

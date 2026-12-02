@@ -15,6 +15,10 @@ interface AgentFormData {
   license_number: string;
   city:           string;
   photo_position: string;
+  // The Mango dashboard (nir.mango-realty.com/dashboard), Amir 2026-12-02: who may sign in
+  // with this email, and the cities a new lead with no property is routed by.
+  work_areas:       string; // comma separated in the form, a list in the database
+  dashboard_access: boolean;
 }
 
 interface Props {
@@ -24,7 +28,13 @@ interface Props {
 
 const empty: AgentFormData = {
   first_name: "", last_name: "", phone: "", email: "", photo_url: "", bio: "", license_number: "", city: "", photo_position: "top",
+  work_areas: "", dashboard_access: false,
 };
+
+/** "אלפי מנשה, כפר סבא" -> ["אלפי מנשה", "כפר סבא"] */
+export function splitAreas(text: string): string[] {
+  return Array.from(new Set(String(text || "").split(/[,\n]/).map((s) => s.trim()).filter(Boolean)));
+}
 
 function posToSlider(pos: string): number {
   const match = pos?.match(/(\d+)%\s*$/);
@@ -46,7 +56,7 @@ export default function AgentForm({ initialData, onSubmit }: Props) {
   const inputClass = "w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#F5A623]/40 focus:border-[#F5A623] transition-colors";
   const labelClass = "block text-sm font-medium text-gray-700 mb-1";
 
-  function set(key: keyof AgentFormData, value: string) {
+  function set(key: keyof AgentFormData, value: string | boolean) {
     setForm(prev => ({ ...prev, [key]: value }));
   }
 
@@ -77,7 +87,7 @@ export default function AgentForm({ initialData, onSubmit }: Props) {
     setError(null);
     setSavedOk(false);
     startTransition(async () => {
-      const result = await onSubmit(form);
+      const result = await onSubmit({ ...form, work_areas: splitAreas(form.work_areas) } as unknown as AgentFormData);
       if (result.error) {
         setError(result.error);
       } else if (result.id) {
@@ -223,6 +233,22 @@ export default function AgentForm({ initialData, onSubmit }: Props) {
             onChange={(e) => set("bio", e.target.value)}
             placeholder="מומחה נדל&quot;ן באזורי הביקוש עם ניסיון של 10 שנים..."
           />
+        </div>
+      </div>
+
+      {/* The Mango dashboard */}
+      <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-4">
+        <h2 className="font-semibold text-gray-800 text-base">דשבורד מנגו</h2>
+        <label className="flex items-center gap-3 text-sm text-gray-700">
+          <input type="checkbox" className="w-4 h-4 accent-[#F5A623]" checked={!!form.dashboard_access}
+            onChange={(e) => set("dashboard_access", e.target.checked)} />
+          גישה לדשבורד (נכנס עם המייל של גוגל שלמעלה, רואה רק את הלידים והנכסים שלו)
+        </label>
+        <div>
+          <label className={labelClass}>אזורי עבודה</label>
+          <input type="text" className={inputClass} value={form.work_areas}
+            onChange={(e) => set("work_areas", e.target.value)} placeholder="אלפי מנשה, כפר סבא" />
+          <p className="text-xs text-gray-400 mt-1">ערים מופרדות בפסיק. ליד חדש בלי נכס, שמחפש באחת הערים האלה, עובר לסוכן. נכסים שהסוכן גייס הם שלו בכל עיר.</p>
         </div>
       </div>
 

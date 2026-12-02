@@ -13,10 +13,12 @@ interface Agent {
   license_number: string | null;
   city: string | null;
   photo_position: string | null;
+  work_areas?: string[] | null;
+  dashboard_access?: boolean | null;
 }
 
 export default function AgentEditClient({ agent }: { agent: Agent }) {
-  async function handleSubmit(data: { first_name: string; last_name: string; phone: string; email: string; photo_url: string; bio: string; license_number: string }) {
+  async function handleSubmit(data: object) {
     const res = await fetch(`/api/admin/agents/${agent.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -49,6 +51,8 @@ export default function AgentEditClient({ agent }: { agent: Agent }) {
           license_number: agent.license_number ?? "",
           city:           agent.city           ?? "",
           photo_position: agent.photo_position ?? "top",
+          work_areas:     (agent.work_areas ?? []).join(", "),
+          dashboard_access: !!agent.dashboard_access,
         }}
         onSubmit={handleSubmit}
       />
