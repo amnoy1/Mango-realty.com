@@ -5,7 +5,7 @@ import { Building2, Users, TrendingUp, CalendarDays } from "lucide-react";
 // Numbers from Amir 2026-11-27 (real figures, not template ones).
 // 200+ = ~20 own listings + ~250 at partner offices reachable through us.
 const stats = [
-  { icon: Building2,  value: "200+", label: "נכסים למכירה בכפר סבא, רעננה, הרצליה והוד השרון" },
+  { icon: Building2,  value: "200+", label: "נכסים למכירה בכפר סבא, אלפי מנשה, רעננה, הרצליה והוד השרון" },
   { icon: TrendingUp, value: "500+", label: "עסקאות מוצלחות" },
   { icon: Users,      value: "100+", label: "סוכני נדל\"ן מצטיינים שהכשרנו" },
 ];
