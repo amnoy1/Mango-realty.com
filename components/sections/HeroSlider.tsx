@@ -197,7 +197,7 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
           className="mt-3.5 font-bold text-white/85"
           style={{ fontSize: "clamp(0.85rem, 1.2vw, 1rem)", lineHeight: 1.4, textShadow: "0 2px 12px rgba(0,0,0,0.4)" }}
         >
-          שיווק נדל&quot;ן ב<a href="/cities/kfar-saba" className="underline decoration-[var(--color-gold)] decoration-2 underline-offset-4 hover:text-white">כפר סבא</a>, רעננה, הרצליה והוד השרון
+          שיווק נדל&quot;ן ב<a href="/cities/kfar-saba" className="underline decoration-[var(--color-gold)] decoration-2 underline-offset-4 hover:text-white">כפר סבא</a>, אלפי מנשה, רעננה, הרצליה והוד השרון
         </p>
       </div>
 
