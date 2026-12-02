@@ -12,7 +12,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://mango-realty-com.v
 const HERO = "https://sgrphwunigmsdtbmilgd.supabase.co/storage/v1/object/public/property-images/neighborhoods/1796139068684-commons-28.jpg";
 
 const DESCRIPTION =
-  "מנגו נדל\"ן, משרד לתיווך, ייעוץ ושיווק נדל\"ן בכפר סבא, רעננה, הרצליה והוד השרון. הוקם ב-2017 על ידי אמיר נוי. 500+ עסקאות מוצלחות.";
+  "מנגו נדל\"ן, משרד לתיווך, ייעוץ ושיווק נדל\"ן בכפר סבא, אלפי מנשה, רעננה, הרצליה והוד השרון. הוקם ב-2017 על ידי אמיר נוי. 500+ עסקאות מוצלחות.";
 
 export const metadata: Metadata = {
   title: "אודות מנגו נדל\"ן",
@@ -90,7 +90,7 @@ export default function AboutPage() {
           {/* Intro */}
           <div className="space-y-4 text-[var(--color-luxury-black)]/80 leading-relaxed text-[1.05rem]">
             <p>
-              מנגו נדל&quot;ן הוא משרד לתיווך, ייעוץ ושיווק נדל&quot;ן בכפר סבא, רעננה, הרצליה והוד השרון. אנחנו
+              מנגו נדל&quot;ן הוא משרד לתיווך, ייעוץ ושיווק נדל&quot;ן בכפר סבא, אלפי מנשה, רעננה, הרצליה והוד השרון. אנחנו
               מלווים מוכרים וקונים של דירות, בתים פרטיים, מגרשים וקרקעות, מהפגישה הראשונה ועד חתימת החוזה.
             </p>
             <p>
