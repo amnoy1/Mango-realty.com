@@ -206,3 +206,17 @@ RLS: public read על `status = 'active'` (properties) ו-agents, service_role �
 NEXT_PUBLIC_SITE_URL = https://mango-realty.com
 ```
 → Redeploy. הכל מתעדכן אוטומטית.
+
+## גיבויים (2026-12-07)
+
+מקור אמת מלא: `the-system/B-brain/03-projects/backups/spec.md`. אין ערכי סודות בריפו הזה.
+
+- **הדאטאבייס מגובה כל לילה** (חי מ-07.12):
+  - כולל את כל הטבלאות של האתר, ניר והדשבורד בפרויקט Supabase mango-realty.
+  - העותקים נשמרים בריפו הפרטי `amnoy1/mango-db-backup`, בסביבות 03:00.
+- **סיסמת הדאטאבייס:**
+  - האתר לא משתמש בה. הוא מתחבר עם `NEXT_PUBLIC_SUPABASE_ANON_KEY` ועם `SUPABASE_SERVICE_ROLE_KEY`.
+  - הסיסמה נמצאת רק בסוד `SUPABASE_DB_URL` של ריפו הגיבוי. אחרי איפוס צריך לעדכן אותה שם.
+- **עדיין לא מגובה:**
+  - התמונות ב-Supabase Storage. `property-images` מחזיקה 193 קבצים, בערך 520MB.
+  - עותק של 10 משתני הסביבה של הפרויקט ב-Vercel, ביניהם `GMAIL_APP_PASSWORD`, מפתח Google Maps ו-`ANTHROPIC_API_KEY`. העותק צריך להישמר במנהל הסיסמאות של אמיר.
