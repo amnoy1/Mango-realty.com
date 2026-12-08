@@ -217,6 +217,6 @@ NEXT_PUBLIC_SITE_URL = https://mango-realty.com
 - **סיסמת הדאטאבייס:**
   - האתר לא משתמש בה. הוא מתחבר עם `NEXT_PUBLIC_SUPABASE_ANON_KEY` ועם `SUPABASE_SERVICE_ROLE_KEY`.
   - הסיסמה נמצאת רק בסוד `SUPABASE_DB_URL` של ריפו הגיבוי. אחרי איפוס צריך לעדכן אותה שם.
-- **התמונות** (Supabase Storage) מועתקות כל יום ראשון ל-Google Drive של אמיר (חי מ-08.12). פירוט בסעיף 2b בספק.
+- **התמונות** (Supabase Storage) מועתקות כל יום ראשון ל-Google Drive של אמיר (חי מ-08.12). כרגע ההעתקה רצה מהמחשב של אמיר. בבנייה גרסה בענן (GitHub Action), שנתקעה ב-08.12 על שגיאה 403 של Google. פירוט בסעיפים 2b ו-2c בספק.
 - **עדיין לא מגובה:**
   - עותק של 10 משתני הסביבה של הפרויקט ב-Vercel, ביניהם `GMAIL_APP_PASSWORD`, מפתח Google Maps ו-`ANTHROPIC_API_KEY`. העותק צריך להישמר במנהל הסיסמאות של אמיר.
