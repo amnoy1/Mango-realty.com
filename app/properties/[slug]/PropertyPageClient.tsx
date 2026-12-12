@@ -3,6 +3,7 @@
 import { track } from "@/lib/analytics";
 import React, { useState, type ReactNode } from "react";
 import Image from "next/image";
+import imageLoader from "@/lib/image-loader";
 import Link from "next/link";
 import {
   Bed, Bath, Square, Layers, MapPin, Phone,
@@ -151,8 +152,9 @@ export default function PropertyPageClient({
                 <X size={15} />
               </button>
             </div>
+            {/* Amir 2026-12-12: resized at Supabase (the original is several MB and counted against the Free-plan egress quota). */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={property.floor_plan_url} alt={`תשריט - ${property.title}`}
+            <img src={imageLoader({ src: property.floor_plan_url, width: 2000, quality: 85 })} alt={`תשריט - ${property.title}`}
               className="w-full h-full object-contain bg-white overflow-auto" style={{ maxHeight: "calc(90vh - 56px)" }} />
           </div>
         </div>
@@ -427,7 +429,7 @@ export default function PropertyPageClient({
                   <button type="button" onClick={() => setPlanOpen(true)}
                     className="group relative block w-full bg-white border border-black/8 rounded-2xl overflow-hidden hover:border-[var(--color-gold)]/50 transition">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={property.floor_plan_url} alt={`תשריט - ${property.title}`}
+                    <img src={imageLoader({ src: property.floor_plan_url, width: 1200, quality: 85 })} alt={`תשריט - ${property.title}`}
                       className="w-full max-h-[420px] object-contain p-4" loading="lazy" />
                     <span className="absolute bottom-3 left-3 flex items-center gap-1.5 bg-white/90 border border-black/10 rounded-full px-3 py-1.5 text-xs font-bold text-[var(--color-luxury-black)]/70 group-hover:text-[var(--color-luxury-black)]">
                       <Maximize2 size={12} /> הגדלה
