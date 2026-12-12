@@ -5,6 +5,7 @@ import Link from "next/link";
 import Footer from "@/components/layout/Footer";
 import PropertyCard, { type Property } from "@/components/ui/PropertyCard";
 import type { Metadata } from "next";
+import imageLoader from "@/lib/image-loader";
 
 export const revalidate = 300;
 
@@ -34,7 +35,7 @@ export async function generateMetadata(
   const cityLabel   = a.city ? ` | ${a.city}` : "";
   const title       = `${name}${cityLabel} | סוכן נדל"ן`;
   const description = a.bio || `${name} — סוכן נדל"ן במנגו נדל"ן${a.city ? ` המתמחה ב${a.city}` : ""}. נכסים למכירה ולהשכרה באזורי הביקוש בישראל.`;
-  const image       = a.photo_url || FALLBACK_AGENT;
+  const image       = imageLoader({ src: a.photo_url || FALLBACK_AGENT, width: 600, quality: 80 }); // resized share preview (egress quota)
   const canonical   = `${SITE_URL}/team/${slug}`;
 
   return {

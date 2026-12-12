@@ -9,6 +9,7 @@ import { CITIES } from "@/lib/cities";
 import MarketStatsBox from "@/components/market/MarketStatsBox";
 import { IMAGE_CREDITS } from "@/lib/image-credits";
 import PropertyCard, { type Property } from "@/components/ui/PropertyCard";
+import imageLoader from "@/lib/image-loader";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://mango-realty-com.vercel.app";
 const FALLBACK = "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=600&q=80";
@@ -33,7 +34,7 @@ export async function generateMetadata(
   const description = sameAsCity
     ? `מידע על ${data.city} — תחבורה, חינוך, מסחר וניתוח שוק`
     : `מידע על שכונת ${data.neighborhood} ב${data.city} — תחבורה, חינוך, מסחר וניתוח שוק`;
-  const image       = data.image_url || FALLBACK;
+  const image       = imageLoader({ src: data.image_url || FALLBACK, width: 1200, quality: 80 }); // resized share preview (egress quota)
   const canonical   = `${SITE_URL}/neighborhoods/${id}`;
 
   return {

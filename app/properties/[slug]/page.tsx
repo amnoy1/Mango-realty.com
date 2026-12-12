@@ -7,6 +7,7 @@ import PropertyPageClient from "./PropertyPageClient";
 import NeighborhoodLoader from "@/components/properties/NeighborhoodLoader";
 import type { Property } from "@/components/ui/PropertyCard";
 import { geocodeIsraeliAddress } from "@/lib/geocode";
+import imageLoader from "@/lib/image-loader";
 
 // Legacy boolean features (old schema)
 const BOOL_FEATURE_LABELS: Record<string, string> = {
@@ -34,7 +35,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   // meta_title is used as-is (absolute) so the brand is never doubled.
   const title       = data.meta_title || data.title;
   const description = data.meta_description || `נכס ${data.price_type === "rent" ? "להשכרה" : "למכירה"} ב${[data.neighborhood, data.city].filter(Boolean).join(", ")} — ${data.rooms ? `${data.rooms} חדרים, ` : ""}${data.area_sqm ? `${data.area_sqm} מ"ר — ` : ""}Mango Realty`;
-  const ogImage     = (data.images as string[])?.[0] || FALLBACK_IMAGE;
+  // Amir 2026-12-12: the share preview (WhatsApp/Facebook card) is a resized copy, not the multi-MB original -
+  // Meta's crawlers fetched the originals and pushed Supabase's Free-plan egress over quota.
+  const ogImage     = imageLoader({ src: (data.images as string[])?.[0] || FALLBACK_IMAGE, width: 1200, quality: 80 });
   const canonical   = `${SITE_URL}/properties/${slug}`;
 
   return {
