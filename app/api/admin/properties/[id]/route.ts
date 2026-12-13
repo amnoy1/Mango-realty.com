@@ -1,7 +1,7 @@
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { NextRequest, NextResponse, after } from "next/server";
 import { revalidatePath } from "next/cache";
-import { getNeighborhoodData } from "@/lib/neighborhood";
+import { getNeighborhoodData, cleanPlace } from "@/lib/neighborhood";
 import { geocodeIsraeliAddress } from "@/lib/geocode";
 import { isAdmin } from "@/lib/admin-auth";
 
@@ -42,6 +42,7 @@ export async function PATCH(
 
   const { id } = await params;
   const body = await request.json();
+  for (const k of ["city", "neighborhood", "street"]) if (typeof body[k] === "string") body[k] = cleanPlace(body[k]);
   const supabase = await createAdminClient();
 
   // Auto-geocode if address is present but no lat/lng provided

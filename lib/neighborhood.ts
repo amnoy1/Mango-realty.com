@@ -183,6 +183,14 @@ async function generateProfile(
   }
 }
 
+/**
+ * City / neighborhood / street as typed: no spaces at the ends, no double spaces (Amir 2026-12-13:
+ * "אלפי מנשה " with a trailing space showed as a second city, with its neighborhoods twice).
+ */
+export function cleanPlace(v: unknown): string {
+  return typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "";
+}
+
 // ── Main export ───────────────────────────────────────────────────────────────
 export async function getNeighborhoodData(
   city: string,
@@ -191,6 +199,8 @@ export async function getNeighborhoodData(
   lat?: number | null,
   lng?: number | null,
 ): Promise<NeighborhoodData | null> {
+  city = cleanPlace(city);
+  neighborhood = cleanPlace(neighborhood);
   if (!city) return null;
 
   const SIX_MONTHS = 180 * 24 * 60 * 60 * 1000;
