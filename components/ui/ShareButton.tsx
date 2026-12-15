@@ -85,7 +85,8 @@ export default function ShareButton({ path, title, text, itemId, variant = "full
 
       {open && (
         <div role="menu" dir="rtl"
-          className={`absolute z-30 mt-2 min-w-[190px] bg-white rounded-xl border border-black/10 shadow-[0_8px_30px_rgba(0,0,0,0.12)] py-1.5 ${variant === "icon" ? "left-0" : "right-0 left-0"}`}>
+          // The sidebar card clips overflow, so there the menu opens in place under the button.
+          className={`mt-2 bg-white rounded-xl border border-black/10 py-1.5 ${variant === "icon" ? "absolute z-30 left-0 min-w-[190px] shadow-[0_8px_30px_rgba(0,0,0,0.12)]" : ""}`}>
           <a role="menuitem" href={wa} target="_blank" rel="noopener noreferrer nofollow" onClick={() => { done("whatsapp"); setOpen(false); }} className={item}>
             <span className="w-2 h-2 rounded-full bg-[#25D366]" /> וואטסאפ
           </a>
