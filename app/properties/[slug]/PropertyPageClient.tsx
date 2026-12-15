@@ -7,12 +7,13 @@ import imageLoader from "@/lib/image-loader";
 import Link from "next/link";
 import {
   Bed, Bath, Square, Layers, MapPin, Phone,
-  Heart, Share2, ChevronRight, ChevronLeft, Check,
+  Heart, ChevronRight, ChevronLeft, Check,
   ArrowLeft, ExternalLink, Navigation, X, MessageCircle,
   Car, Wind, Package, Fence, TreePine, Shield, MoveUp, Wrench,
   CalendarDays, Sparkles, Building2, Maximize2,
 } from "lucide-react";
 import PropertyCard, { type Property } from "@/components/ui/PropertyCard";
+import ShareButton from "@/components/ui/ShareButton";
 
 interface Agent {
   id: string;
@@ -126,6 +127,12 @@ export default function PropertyPageClient({
   const next = () => setActiveImg((i) => (i + 1) % property.images.length);
 
   const address = [property.street, property.city, "Israel"].filter(Boolean).join(", ");
+  // The line that goes with a shared link: "דירת 4 חדרים · עוזיאל 2, כפר סבא · 2,450,000 ₪".
+  const shareText = [
+    property.rooms ? `${property.rooms} חדרים` : property.title,
+    [property.street, property.city].filter(Boolean).join(", "),
+    property.price ? formatPrice(property.price) + (property.price_type === "rent" ? " לחודש" : "") : "",
+  ].filter(Boolean).join(" · ");
   const mapEmbedSrc = `https://maps.google.com/maps?q=${encodeURIComponent(address)}&z=17&ie=UTF8&iwloc=&output=embed`;
 
   // Street View — Embed API streetview mode ONLY accepts lat/lng (not address text).
@@ -259,9 +266,7 @@ export default function PropertyPageClient({
                 className="w-9 h-9 rounded-full bg-white/85 backdrop-blur-sm flex items-center justify-center hover:bg-white transition">
                 <Heart size={15} className={saved ? "text-red-500" : "text-[var(--color-luxury-black)]"} fill={saved ? "currentColor" : "none"} />
               </button>
-              <button aria-label="שיתוף" className="w-9 h-9 rounded-full bg-white/85 backdrop-blur-sm flex items-center justify-center hover:bg-white transition">
-                <Share2 size={15} className="text-[var(--color-luxury-black)]" />
-              </button>
+              <ShareButton variant="icon" path={`/properties/${property.slug}`} title={property.title} text={shareText} itemId={property.slug} />
             </div>
 
             <button onClick={prev} aria-label="התמונה הקודמת"
@@ -533,6 +538,9 @@ export default function PropertyPageClient({
                         <MessageCircle size={14} /> השאירו פרטים
                       </button>
                     </div>
+
+                    {/* Share with a client (Amir 2026-12-15) */}
+                    <ShareButton path={`/properties/${property.slug}`} title={property.title} text={shareText} itemId={property.slug} />
                   </div>
 
                   {/* Agent */}
