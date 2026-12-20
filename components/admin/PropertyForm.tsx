@@ -311,8 +311,14 @@ export default function PropertyForm({ initialData, onSubmit, agents = [] }: Pro
           <input
             type="text" className={inputClass} value={form.title} required
             onChange={(e) => set("title", e.target.value)}
-            placeholder="למשל: דירת 4 חדרות ברחוב רפפורט 3, כפר סבא"
+            placeholder="סוג הנכס + כתובת. למשל: בית פרטי, עוזיאל 2 גבעת שמואל"
           />
+          {/* Amir 2026-12-20: Nir reads the property type from the title (nir-buyers-agent lib/nir2/opening.js
+              PROPERTY_TYPES); without one he writes "דירת X חדרים". Shown always: a placeholder hides once filled. */}
+          <div className="text-xs text-gray-500 mt-1.5 leading-relaxed space-y-0.5">
+            <p><b>מתחילים בסוג הנכס, ואז הכתובת:</b> &quot;דירת 4 חדרים, רפפורט 3 כפר סבא&quot; · &quot;בית פרטי, עוזיאל 2 גבעת שמואל&quot;</p>
+            <p>סוגים שניר מכיר: דירה, פנטהאוז, מיני פנטהאוז, דופלקס, דירת גן, דו משפחתי, קוטג&apos;, וילה, בית פרטי, מגרש. בלי סוג, ניר יכתוב ללקוח &quot;דירה&quot;.</p>
+          </div>
         </div>
 
         <div>
