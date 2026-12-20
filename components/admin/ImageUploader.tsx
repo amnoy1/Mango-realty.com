@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useRef, useState, useCallback } from "react";
+import { shrinkImage } from "@/lib/shrink-image";
 
 interface UploadedImage {
   id: string;
@@ -25,14 +26,14 @@ export default function ImageUploader({ images, onChange, propertySlug }: ImageU
   const inputRef = useRef<HTMLInputElement>(null);
 
   const uploadFiles = useCallback(async (files: FileList | File[]) => {
-    const validFiles = Array.from(files).filter((f) => {
+    const selected = Array.from(files).filter((f) => {
       if (!f.type.startsWith("image/")) return false;
       if (f.size > 10 * 1024 * 1024) return false;
       return true;
     });
 
-    if (!validFiles.length) return;
-    if (images.length + validFiles.length > 20) {
+    if (!selected.length) return;
+    if (images.length + selected.length > 20) {
       alert("מקסימום 20 תמונות לנכס");
       return;
     }
@@ -41,6 +42,10 @@ export default function ImageUploader({ images, onChange, propertySlug }: ImageU
     setUploadError(null);
 
     try {
+      // One at a time: decoding 20 large photos together can exhaust a phone's memory
+      const validFiles: File[] = [];
+      for (const f of selected) validFiles.push(await shrinkImage(f));
+
       // Step 1: get signed upload URLs from our API (tiny JSON request, no file data)
       const signRes = await fetch("/api/admin/upload-images", {
         method: "POST",

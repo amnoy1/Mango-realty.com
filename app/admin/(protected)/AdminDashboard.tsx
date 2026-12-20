@@ -1,5 +1,6 @@
 "use client";
 
+import { shrinkImage } from "@/lib/shrink-image";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -350,13 +351,15 @@ export default function AdminDashboard({
   }
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
+    const picked = e.target.files?.[0];
     const meta = pendingUpload.current;
-    if (!file || !meta) return;
+    if (!picked || !meta) return;
     e.target.value = "";
 
     setUploading(meta.id);
     try {
+      const file = await shrinkImage(picked);
+
       // 1. Get signed URL
       const res = await fetch("/api/admin/neighborhoods/upload", {
         method: "POST",
