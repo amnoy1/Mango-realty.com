@@ -1,7 +1,7 @@
 "use client";
 
 import { track } from "@/lib/analytics";
-import React, { useState, type ReactNode } from "react";
+import React, { useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import imageLoader from "@/lib/image-loader";
 import Link from "next/link";
@@ -125,6 +125,29 @@ export default function PropertyPageClient({
 
   const prev = () => setActiveImg((i) => (i - 1 + property.images.length) % property.images.length);
   const next = () => setActiveImg((i) => (i + 1) % property.images.length);
+
+  // Amir 2026-12-21: on a phone the photos change by swiping, with no arrows or thumbnails over the photo.
+  // RTL, like the arrows: dragging the photo to the right brings the next one, to the left the previous one.
+  const touch = useRef<{ x: number; y: number; dx: number; horizontal: boolean | null } | null>(null);
+  const [dragX, setDragX] = useState(0);
+  function onTouchStart(e: React.TouchEvent) {
+    if (property.images.length < 2) return;
+    touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0, horizontal: null };
+  }
+  function onTouchMove(e: React.TouchEvent) {
+    const t = touch.current;
+    if (!t) return;
+    const dx = e.touches[0].clientX - t.x;
+    const dy = e.touches[0].clientY - t.y;
+    if (t.horizontal === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) t.horizontal = Math.abs(dx) > Math.abs(dy);
+    if (t.horizontal) { t.dx = dx; setDragX(dx); }
+  }
+  function onTouchEnd() {
+    const t = touch.current;
+    touch.current = null;
+    if (t?.horizontal && Math.abs(t.dx) > 50) (t.dx > 0 ? next : prev)();
+    setDragX(0);
+  }
 
   const address = [property.street, property.city, "Israel"].filter(Boolean).join(", ");
   // The line that goes with a shared link: "דירת 4 חדרים · עוזיאל 2, כפר סבא · 2,450,000 ₪".
@@ -251,15 +274,18 @@ export default function PropertyPageClient({
 
         {/* Gallery */}
         <div className="max-w-7xl mx-auto px-4 pt-8">
-          <div className="relative w-full bg-black rounded-2xl overflow-hidden" style={{ height: "clamp(300px, 48vw, 580px)" }}>
-            <Image
-              src={property.images[activeImg]}
-              alt={property.title}
-              fill
-              className="object-cover transition-opacity duration-300"
-              sizes="100vw"
-              priority
-            />
+          <div className="relative w-full bg-black rounded-2xl overflow-hidden" style={{ height: "clamp(300px, 48vw, 580px)", touchAction: "pan-y" }}
+            onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={onTouchEnd}>
+            <div className="absolute inset-0" style={{ transform: `translateX(${dragX}px)`, transition: dragX ? "none" : "transform 200ms ease-out" }}>
+              <Image
+                src={property.images[activeImg]}
+                alt={property.title}
+                fill
+                className="object-cover transition-opacity duration-300"
+                sizes="100vw"
+                priority
+              />
+            </div>
 
             <div className="absolute top-5 left-5 z-10 flex gap-2">
               <button onClick={() => setSaved(!saved)} aria-label="שמירה במועדפים" aria-pressed={saved}
@@ -270,11 +296,11 @@ export default function PropertyPageClient({
             </div>
 
             <button onClick={prev} aria-label="התמונה הקודמת"
-              className="absolute right-4 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/85 backdrop-blur-sm flex items-center justify-center hover:bg-white transition shadow-md">
+              className="absolute right-4 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/85 backdrop-blur-sm hidden md:flex items-center justify-center hover:bg-white transition shadow-md">
               <ChevronRight size={20} className="text-[var(--color-luxury-black)]" />
             </button>
             <button onClick={next} aria-label="התמונה הבאה"
-              className="absolute left-4 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/85 backdrop-blur-sm flex items-center justify-center hover:bg-white transition shadow-md">
+              className="absolute left-4 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/85 backdrop-blur-sm hidden md:flex items-center justify-center hover:bg-white transition shadow-md">
               <ChevronLeft size={20} className="text-[var(--color-luxury-black)]" />
             </button>
 
@@ -283,7 +309,7 @@ export default function PropertyPageClient({
               <div className="flex gap-2 items-center">
                 {property.images.map((img, i) => (
                   <button key={i} onClick={() => setActiveImg(i)} aria-label={`תמונה ${i + 1}`} aria-current={activeImg === i}
-                    className="relative overflow-hidden rounded-lg shrink-0"
+                    className="relative overflow-hidden rounded-lg shrink-0 hidden md:block"
                     style={{
                       width: 54, height: 40,
                       outline: activeImg === i ? "2px solid #D4A853" : "2px solid rgba(255,255,255,0.25)",
@@ -293,7 +319,7 @@ export default function PropertyPageClient({
                     {activeImg !== i && <div className="absolute inset-0 bg-black/35" />}
                   </button>
                 ))}
-                <span className="text-white/55 text-xs mr-2 select-none">
+                <span className="text-white/55 text-xs md:mr-2 select-none">
                   {activeImg + 1}/{property.images.length}
                 </span>
               </div>
