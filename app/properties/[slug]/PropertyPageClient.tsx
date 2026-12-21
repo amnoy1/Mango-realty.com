@@ -128,10 +128,15 @@ export default function PropertyPageClient({
 
   // Amir 2026-12-21: on a phone the photos change by swiping, with no arrows or thumbnails over the photo.
   // RTL, like the arrows: dragging the photo to the right brings the next one, to the left the previous one.
+  // The photos sit side by side on one strip (next on the left, previous on the right), so the
+  // finger pulls the neighbour in right behind the current photo, with no black gap.
+  const n = property.images.length;
+  const galleryRef = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number; dx: number; horizontal: boolean | null } | null>(null);
   const [dragX, setDragX] = useState(0);
+  const [phase, setPhase] = useState<"idle" | "drag" | "slide" | "snap">("idle");
   function onTouchStart(e: React.TouchEvent) {
-    if (property.images.length < 2) return;
+    if (n < 2 || phase === "slide") return;
     touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0, horizontal: null };
   }
   function onTouchMove(e: React.TouchEvent) {
@@ -140,14 +145,33 @@ export default function PropertyPageClient({
     const dx = e.touches[0].clientX - t.x;
     const dy = e.touches[0].clientY - t.y;
     if (t.horizontal === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) t.horizontal = Math.abs(dx) > Math.abs(dy);
-    if (t.horizontal) { t.dx = dx; setDragX(dx); }
+    if (t.horizontal) { t.dx = dx; setDragX(dx); setPhase("drag"); }
   }
   function onTouchEnd() {
     const t = touch.current;
     touch.current = null;
-    if (t?.horizontal && Math.abs(t.dx) > 50) (t.dx > 0 ? next : prev)();
-    setDragX(0);
+    if (!t?.horizontal) return;
+    const width = galleryRef.current?.offsetWidth ?? 0;
+    if (Math.abs(t.dx) > Math.min(50, width / 6)) {
+      // Finish the slide to the neighbour, then make it the current photo without moving anything on screen.
+      const toNext = t.dx > 0;
+      setPhase("slide");
+      setDragX(toNext ? width : -width);
+      setTimeout(() => {
+        setPhase("snap");
+        (toNext ? next : prev)();
+        setDragX(0);
+        requestAnimationFrame(() => requestAnimationFrame(() => setPhase("idle")));
+      }, 260);
+    } else {
+      setPhase("idle");
+      setDragX(0);
+    }
   }
+  // Which photos are on the strip: 0 = on screen, -1 = waiting on the left (next), 1 = on the right (previous).
+  const slides: { idx: number; pos: number }[] = [{ idx: activeImg, pos: 0 }];
+  if (n >= 3) slides.push({ idx: (activeImg + 1) % n, pos: -1 }, { idx: (activeImg - 1 + n) % n, pos: 1 });
+  else if (n === 2) slides.push({ idx: 1 - activeImg, pos: dragX < 0 ? 1 : -1 });
 
   const address = [property.street, property.city, "Israel"].filter(Boolean).join(", ");
   // The line that goes with a shared link: "דירת 4 חדרים · עוזיאל 2, כפר סבא · 2,450,000 ₪".
@@ -274,17 +298,21 @@ export default function PropertyPageClient({
 
         {/* Gallery */}
         <div className="max-w-7xl mx-auto px-4 pt-8">
-          <div className="relative w-full bg-black rounded-2xl overflow-hidden" style={{ height: "clamp(300px, 48vw, 580px)", touchAction: "pan-y" }}
+          <div ref={galleryRef} className="relative w-full bg-black rounded-2xl overflow-hidden" style={{ height: "clamp(300px, 48vw, 580px)", touchAction: "pan-y" }}
             onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={onTouchEnd}>
-            <div className="absolute inset-0" style={{ transform: `translateX(${dragX}px)`, transition: dragX ? "none" : "transform 200ms ease-out" }}>
-              <Image
-                src={property.images[activeImg]}
-                alt={property.title}
-                fill
-                className="object-cover transition-opacity duration-300"
-                sizes="100vw"
-                priority
-              />
+            <div className="absolute inset-0" style={{ transform: `translateX(${dragX}px)`, transition: phase === "drag" || phase === "snap" ? "none" : "transform 250ms ease-out" }}>
+              {slides.map(({ idx, pos }) => (
+                <div key={idx} className="absolute inset-0" style={{ transform: `translateX(${pos * 100}%)` }}>
+                  <Image
+                    src={property.images[idx]}
+                    alt={pos === 0 ? property.title : ""}
+                    fill
+                    className="object-cover"
+                    sizes="100vw"
+                    {...(pos === 0 ? { priority: true } : { loading: "eager" as const })}
+                  />
+                </div>
+              ))}
             </div>
 
             <div className="absolute top-5 left-5 z-10 flex gap-2">
