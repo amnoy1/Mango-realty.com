@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { MapPin, Phone, Clock, BadgeCheck } from "lucide-react";
-import { getCityStats, formatPrice as rawPrice, todayHe, MIN_SAMPLE } from "@/lib/market-stats";
+import { getCityStats, formatPrice as rawPrice, todayHe, MIN_SAMPLE, type RoomStat } from "@/lib/market-stats";
 import { createPublicClient } from "@/lib/supabase/server";
 import Footer from "@/components/layout/Footer";
 import PropertyCard, { type Property } from "@/components/ui/PropertyCard";
@@ -108,6 +108,16 @@ function PriceTable({ first, rows }: { first: string; rows: { key: string; name:
   );
 }
 
+function RoomPrice({ stat }: { stat?: RoomStat }) {
+  if (!stat) return <span className="text-xs text-[var(--color-luxury-black)]/60">אין מספיק נתונים</span>;
+  return (
+    <>
+      <span className="block font-bold">{formatPrice(stat.average!)}</span>
+      <span className="block text-xs text-[var(--color-luxury-black)]/65">לפי {stat.count} דירות</span>
+    </>
+  );
+}
+
 export default async function KfarSabaAgencyPage() {
   const supabase = await createPublicClient();
   const [{ data: props }, { data: hoods }, { data: agents }, stats] = await Promise.all([
@@ -127,11 +137,18 @@ export default async function KfarSabaAgencyPage() {
   const neighborhoods = (hoods || []).sort((a, b) => a.neighborhood.localeCompare(b.neighborhood, "he"));
   const names = neighborhoods.map((n) => n.neighborhood).join(", ");
 
-  // Neighborhoods with enough listings for an average, busiest first.
+  // 4 and 5 rooms are never averaged together: it answers nobody's question
+  // (Amir, 2026-12-23). A neighborhood is listed when at least one of the two has
+  // enough apartments; the other cell then says there is not enough data.
   const priced = neighborhoods
-    .map((n) => ({ ...n, stats: stats.hoods[n.neighborhood] }))
-    .filter((n) => n.stats?.family.average != null)
-    .sort((a, b) => b.stats.family.count - a.stats.family.count);
+    .map((n) => {
+      const byRooms = stats.hoods[n.neighborhood]?.byRooms || [];
+      const r4 = byRooms.find((r) => r.label.startsWith("4"));
+      const r5 = byRooms.find((r) => r.label.startsWith("5"));
+      return { ...n, r4, r5, total: (r4?.count || 0) + (r5?.count || 0) };
+    })
+    .filter((n) => n.r4 || n.r5)
+    .sort((a, b) => b.total - a.total);
   const four = stats.city.byRooms.find((r) => r.label.startsWith("4"));
   const now = new Date();
   const today = todayHe(now);
@@ -247,7 +264,7 @@ export default async function KfarSabaAgencyPage() {
             </li>
           </ul>
 
-          {/* Live asking prices: the city by rooms, then neighborhoods for 4-5 rooms */}
+          {/* Live asking prices: the city by rooms, then neighborhoods for 4 and for 5 rooms */}
           {stats.city.byRooms.length > 0 && (
             <section className="mt-14">
               <h2 className={`${h2} mb-2`}>כמה עולה דירה בכפר סבא עכשיו</h2>
@@ -261,22 +278,35 @@ export default async function KfarSabaAgencyPage() {
 
               {priced.length > 0 && (
                 <>
-                  <h2 className={`${h2} mt-12 mb-2`}>מחירי דירות 4-5 חדרים לפי שכונה, עכשיו</h2>
+                  <h2 className={`${h2} mt-12 mb-2`}>מחירי דירות בכפר סבא לפי שכונה, עכשיו</h2>
                   <p className="text-[var(--color-luxury-black)]/65 text-[0.95rem] mb-5">
-                    דירות 4 ו-5 חדרים הן רוב הדירות שמוצעות היום בעיר, ולכן הן ההשוואה הטובה ביותר בין שכונות.
+                    מחיר מבוקש ממוצע לדירת 4 חדרים ולדירת 5 חדרים, רוב הדירות שמוצעות היום בעיר. נכון ל-{today}.
                   </p>
-                  <PriceTable
-                    first="שכונה"
-                    rows={priced.map((n) => ({
-                      key: n.id, count: n.stats.family.count, average: n.stats.family.average!,
-                      name: <Link href={`/neighborhoods/${n.id}`} className="underline decoration-[var(--color-gold)] underline-offset-4">{n.neighborhood}</Link>,
-                    }))}
-                  />
+                  <table className="w-full text-sm bg-white rounded-2xl overflow-hidden border border-black/8">
+                    <thead>
+                      <tr className="text-[var(--color-luxury-black)]/65 text-xs">
+                        <th scope="col" className="text-right font-semibold px-4 py-3">שכונה</th>
+                        <th scope="col" className="text-right font-semibold px-2 py-3">4 חדרים, עכשיו</th>
+                        <th scope="col" className="text-right font-semibold px-4 py-3">5 חדרים, עכשיו</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-black/[0.06] border-t border-black/[0.06]">
+                      {priced.map((n) => (
+                        <tr key={n.id}>
+                          <th scope="row" className="text-right font-semibold px-4 py-3">
+                            <Link href={`/neighborhoods/${n.id}`} className="underline decoration-[var(--color-gold)] underline-offset-4">{n.neighborhood}</Link>
+                          </th>
+                          <td className="px-2 py-3"><RoomPrice stat={n.r4} /></td>
+                          <td className="px-4 py-3"><RoomPrice stat={n.r5} /></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </>
               )}
               <p className="mt-3 text-xs text-[var(--color-luxury-black)]/65 leading-relaxed">
                 הנתונים מתעדכנים באופן שוטף, לפי נכסים שהוצעו למכירה ב-60 הימים האחרונים. אלה מחירים מבוקשים, לא מחירי עסקאות.
-                הטבלאות כוללות דירות בלבד, בלי בתים פרטיים, ורק היכן שיש {MIN_SAMPLE} דירות ומעלה.
+                הטבלאות כוללות דירות בלבד, בלי בתים פרטיים, וממוצע מוצג רק כשהוא מבוסס על {MIN_SAMPLE} דירות ומעלה. שכונה שלא מופיעה: אין בה כרגע מספיק דירות 4 או 5 חדרים בשוק.
               </p>
             </section>
           )}
