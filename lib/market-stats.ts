@@ -84,12 +84,15 @@ async function freshRows(city: string): Promise<Row[]> {
   }
 }
 
-/** City-wide stats plus a per-neighborhood listing count. */
-export async function getCityStats(city: string): Promise<{ city: MarketStats; counts: Record<string, number> }> {
+/** City-wide stats, a per-neighborhood listing count, and the same stats per neighborhood. */
+export async function getCityStats(city: string): Promise<{ city: MarketStats; counts: Record<string, number>; hoods: Record<string, MarketStats> }> {
   const rows = await freshRows(city);
+  const groups: Record<string, Row[]> = {};
+  for (const r of rows) if (r.neighborhood) (groups[r.neighborhood] ||= []).push(r);
   const counts: Record<string, number> = {};
-  for (const r of rows) if (r.neighborhood) counts[r.neighborhood] = (counts[r.neighborhood] || 0) + 1;
-  return { city: compute(rows), counts };
+  const hoods: Record<string, MarketStats> = {};
+  for (const [name, list] of Object.entries(groups)) { counts[name] = list.length; hoods[name] = compute(list); }
+  return { city: compute(rows), counts, hoods };
 }
 
 export async function getNeighborhoodStats(city: string, neighborhood: string): Promise<MarketStats> {

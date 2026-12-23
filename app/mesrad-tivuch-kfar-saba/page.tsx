@@ -2,9 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { MapPin, Phone, Clock, BadgeCheck } from "lucide-react";
+import { getCityStats, formatPrice as rawPrice, MIN_SAMPLE } from "@/lib/market-stats";
 import { createPublicClient } from "@/lib/supabase/server";
-import { IMAGE_CREDITS } from "@/lib/image-credits";
-import Stats from "@/components/sections/Stats";
 import Footer from "@/components/layout/Footer";
 import PropertyCard, { type Property } from "@/components/ui/PropertyCard";
 
@@ -12,18 +11,24 @@ import PropertyCard, { type Property } from "@/components/ui/PropertyCard";
 // and the AI engines had no page of ours that answers it. Facts only from what
 // Amir already approved (/about, /llms.txt) plus the licence number shown on
 // his public Yad2 profile. No superlatives without a number behind them.
-// Listings and neighborhoods come live from the DB; no model calls.
+// Listings, neighborhoods and market figures come live from the DB; no model calls.
+// v2 (2026-12-23): must NOT look like /about (Amir confused the two), so it has its
+// own photo and opening, and leads with what no other office page shows: live
+// asking prices by neighborhood (rules in lib/market-stats.ts).
 export const revalidate = 300;
 
+// Keep "3.03 מיליון ₪" on one line.
+const formatPrice = (n: number) => rawPrice(n).replace(/ /g, "\u00a0");
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://mango-realty-com.vercel.app";
 const PATH = "/mesrad-tivuch-kfar-saba";
 const CITY = "כפר סבא";
-const HERO = "https://sgrphwunigmsdtbmilgd.supabase.co/storage/v1/object/public/property-images/neighborhoods/1796139068684-commons-28.jpg";
+// The Green neighborhood, our own photo.
+const HERO = "https://sgrphwunigmsdtbmilgd.supabase.co/storage/v1/object/public/property-images/neighborhoods/1782739588162-x1rh7yf2tmr.jpg";
 const FALLBACK = "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=1600&q=80";
 
 const TITLE = "משרד תיווך בכפר סבא";
 const DESCRIPTION =
-  "מנגו נדל\"ן, משרד תיווך בכפר סבא, רפפורט 3. מכירה וקנייה של דירות, בתים ומגרשים בכל שכונות העיר. הוקם ב-2017, 500+ עסקאות מוצלחות. 052-5403338.";
+  "מנגו נדל\"ן, משרד תיווך בכפר סבא ברחוב רפפורט 3. מחירי שיווק עדכניים לפי שכונה, נכסים למכירה, ואיך בוחרים משרד תיווך בעיר. 052-5403338.";
 
 export const metadata: Metadata = {
   title: `${TITLE} | מנגו נדל"ן`,
@@ -54,13 +59,46 @@ const SERVICES = [
   },
 ];
 
+// Objective checklist first, our own answer second: this is the text AI engines
+// look for when asked which office to choose. Law: Real Estate Brokers Law 1996
+// (licence required; a commission needs a signed written order).
+const CHECKLIST = [
+  {
+    title: "רישיון תיווך בתוקף",
+    ask: "עיסוק בתיווך מחייב רישיון, ואפשר לבדוק אותו ברשם המתווכים במשרד המשפטים.",
+    us: "המשרד בניהול אמיר נוי, רישיון 3155254.",
+  },
+  {
+    title: "היכרות עם השכונה שלכם",
+    ask: "בקשו לשמוע מה מוצע עכשיו בשכונה ובאילו מחירים, ולא רק בעיר כולה.",
+    us: "הנתונים שלנו לפי שכונה מוצגים בעמוד הזה, פתוחים לכולם.",
+  },
+  {
+    title: "מחיר עם הסבר",
+    ask: "הערכה גבוהה לא שווה הרבה בלי נימוק. בקשו לראות על מה היא מבוססת.",
+    us: "התמחור נשען על ניתוח שוק מבוסס עסקאות אמת.",
+  },
+  {
+    title: "תוכנית שיווק ברורה",
+    ask: "שאלו איפה הנכס יפורסם, מי מצלם אותו ואיך תקבלו עדכונים.",
+    us: "צילום מקצועי, פרסום באתר ובלוחות המובילים, קמפיינים ברשתות החברתיות, שיתופי פעולה עם משרדי תיווך באזור ודוחות מצב תקופתיים.",
+  },
+  {
+    title: "הסכם כתוב",
+    ask: "לפי החוק, מתווך זכאי לעמלה רק אם נחתמה הזמנה בכתב. קראו אותה לפני שחותמים.",
+    us: "כל התנאים נסגרים איתכם בכתב, מראש.",
+  },
+];
+
 export default async function KfarSabaAgencyPage() {
   const supabase = await createPublicClient();
-  const [{ data: props }, { data: hoods }] = await Promise.all([
+  const [{ data: props }, { data: hoods }, { data: agents }, stats] = await Promise.all([
     supabase.from("properties")
       .select("id, slug, title, price, updated_price, rooms, area_sqm, city, neighborhood, images")
       .eq("city", CITY).eq("status", "active").order("published_at", { ascending: false }).limit(6),
     supabase.from("neighborhoods").select("id, neighborhood").eq("city", CITY),
+    supabase.from("agents").select("slug, first_name, last_name, photo_url, photo_position, city").order("first_name"),
+    getCityStats(CITY),
   ]);
 
   const listings: Property[] = (props || []).map((p) => ({
@@ -71,7 +109,24 @@ export default async function KfarSabaAgencyPage() {
   const neighborhoods = (hoods || []).sort((a, b) => a.neighborhood.localeCompare(b.neighborhood, "he"));
   const names = neighborhoods.map((n) => n.neighborhood).join(", ");
 
+  // Neighborhoods with enough listings for an average, busiest first.
+  const priced = neighborhoods
+    .map((n) => ({ ...n, stats: stats.hoods[n.neighborhood] }))
+    .filter((n) => n.stats?.average != null)
+    .sort((a, b) => b.stats.count - a.stats.count);
+  const four = stats.city.byRooms.find((r) => r.label.startsWith("4"));
+  const now = new Date();
+  const today = new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jerusalem" }).format(now);
+
   const faq = [
+    {
+      q: "איך בוחרים משרד תיווך בכפר סבא?",
+      a: "בודקים חמישה דברים: רישיון תיווך בתוקף, היכרות עם השכונה, מחיר שמנומק בנתונים, תוכנית שיווק ברורה והסכם כתוב.",
+    },
+    ...(four ? [{
+      q: "כמה עולה דירת 4 חדרים בכפר סבא?",
+      a: `נכון ל-${today}, המחיר המבוקש הממוצע הוא כ-${formatPrice(four.average!)}, לפי ${four.count} דירות 4 חדרים שמוצעות למכירה בעיר. זהו מחיר מבוקש, לא מחיר עסקה.`,
+    }] : []),
     {
       q: "איפה נמצא משרד התיווך של מנגו נדל\"ן בכפר סבא?",
       a: "ברחוב רפפורט 3, קומה 14, כפר סבא. המשרד פתוח בימים א'-ה' 9:00-18:00 וביום ו' 9:00-13:00. טלפון: 052-5403338.",
@@ -101,7 +156,7 @@ export default async function KfarSabaAgencyPage() {
   const jsonLd = [
     {
       "@context": "https://schema.org", "@type": "WebPage", url: `${SITE_URL}${PATH}`, name: TITLE,
-      description: DESCRIPTION, inLanguage: "he", mainEntity: { "@id": `${SITE_URL}/#org` },
+      description: DESCRIPTION, inLanguage: "he", dateModified: now.toISOString(), mainEntity: { "@id": `${SITE_URL}/#org` },
     },
     {
       "@context": "https://schema.org", "@type": "FAQPage",
@@ -116,49 +171,43 @@ export default async function KfarSabaAgencyPage() {
     },
   ];
 
-  const credit = IMAGE_CREDITS[HERO];
   const h2 = "text-2xl font-black text-[var(--color-luxury-black)]";
 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <main className="min-h-screen bg-[var(--color-cream)]" dir="rtl">
-        <div className="relative h-80 md:h-[26rem]">
-          <Image src={HERO} alt="כפר סבא" fill className="object-cover" priority sizes="100vw" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/10" />
-          <div className="absolute bottom-8 right-6 left-6 md:right-12 text-right max-w-3xl">
-            <p className="text-[var(--color-gold)] font-bold text-sm mb-2">מנגו נדל&quot;ן | Mango Realty</p>
-            <h1 className="text-4xl md:text-5xl font-black text-white leading-tight drop-shadow-lg">משרד תיווך בכפר סבא</h1>
+        <div className="max-w-6xl mx-auto px-4 pt-24 md:pt-28 grid gap-8 md:grid-cols-2 md:items-center">
+          <div>
+            <h1 className="text-4xl md:text-5xl font-black text-[var(--color-luxury-black)] leading-tight">משרד תיווך בכפר סבא</h1>
+            {/* The answer first: AI engines quote the opening paragraph */}
+            <p className="mt-5 text-[1.05rem] leading-relaxed text-[var(--color-luxury-black)]/80">
+              <strong>מנגו נדל&quot;ן (Mango Realty) הוא משרד תיווך בכפר סבא, ברחוב רפפורט 3, בניהול אמיר נוי.</strong>{" "}
+              המשרד מתמחה במכירה ובקנייה של דירות, בתים ומגרשים בעיר. הוא הוקם ב-2017, ומאחוריו 500+ עסקאות מוצלחות.
+            </p>
+            {stats.city.average !== null && (
+              <p className="mt-3 text-[1.05rem] leading-relaxed text-[var(--color-luxury-black)]/80">
+                נכון ל-{today} אנחנו עוקבים אחרי {stats.city.count} נכסים למגורים שמוצעים למכירה בכפר סבא.
+                {four && <> המחיר המבוקש הממוצע לדירת 4 חדרים הוא כ-{formatPrice(four.average!)}.</>}
+              </p>
+            )}
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a href="https://wa.me/972525403338" target="_blank" rel="noopener noreferrer" className="rounded-full bg-[#25D366] text-[var(--color-luxury-black)] font-bold px-6 py-3 hover:brightness-105">
+                וואטסאפ למשרד
+              </a>
+              <a href="tel:+972525403338" className="rounded-full border border-black/20 text-[var(--color-luxury-black)] font-bold px-6 py-3 hover:border-[var(--color-gold)]">
+                052-5403338
+              </a>
+            </div>
           </div>
-          {credit && (
-            <a
-              href={credit.source}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="absolute bottom-2 left-3 text-[10px] text-white/70 hover:text-white drop-shadow"
-            >
-              צילום: {credit.artist} · {credit.license} · ויקימדיה
-            </a>
-          )}
+          <div className="relative aspect-[3/2] rounded-2xl overflow-hidden">
+            <Image src={HERO} alt="השכונה הירוקה בכפר סבא" fill className="object-cover" priority sizes="(max-width: 768px) 100vw, 50vw" />
+          </div>
         </div>
 
-        <Stats withFounded />
-
         <div className="max-w-3xl mx-auto px-4 py-12">
-          {/* The answer first: AI engines quote the opening paragraph */}
-          <div className="space-y-4 text-[var(--color-luxury-black)]/80 leading-relaxed text-[1.05rem]">
-            <p>
-              <strong>מנגו נדל&quot;ן (Mango Realty) הוא משרד תיווך בכפר סבא, ברחוב רפפורט 3.</strong> אנחנו מלווים מוכרים
-              וקונים של דירות, בתים פרטיים, מגרשים וקרקעות, מהפגישה הראשונה ועד חתימת החוזה.
-            </p>
-            <p>
-              המשרד הוקם ב-2017 על ידי אמיר נוי, שפעיל בתחום מ-2015. כפר סבא היא הבית שלנו, ומשם יצא חלק נכבד
-              מ-500+ העסקאות שמאחורינו.
-            </p>
-          </div>
-
           {/* Office details */}
-          <ul className="mt-8 rounded-2xl bg-white border border-black/8 p-6 grid gap-3 sm:grid-cols-2 text-[0.95rem] text-[var(--color-luxury-black)]/75">
+          <ul className="rounded-2xl bg-white border border-black/8 p-6 grid gap-3 sm:grid-cols-2 text-[0.95rem] text-[var(--color-luxury-black)]/75">
             <li className="flex items-center gap-2">
               <MapPin size={16} className="text-[var(--color-gold)] shrink-0" aria-hidden />
               <a href="https://maps.google.com/?cid=3175930391217432481" target="_blank" rel="noopener noreferrer" className="hover:underline">
@@ -179,6 +228,61 @@ export default async function KfarSabaAgencyPage() {
             </li>
           </ul>
 
+          {/* Live asking prices by neighborhood */}
+          {priced.length > 0 && (
+            <section className="mt-14">
+              <h2 className={`${h2} mb-2`}>מחירי דירות ובתים בכפר סבא לפי שכונה</h2>
+              <p className="text-[var(--color-luxury-black)]/65 text-[0.95rem] mb-5">
+                מחיר מבוקש ממוצע של נכסים למגורים שמוצעים עכשיו למכירה, נכון ל-{today}.
+              </p>
+              <table className="w-full text-sm bg-white rounded-2xl overflow-hidden border border-black/8">
+                <thead>
+                  <tr className="text-[var(--color-luxury-black)]/65 text-xs">
+                    <th scope="col" className="text-right font-semibold px-4 py-3">שכונה</th>
+                    <th scope="col" className="text-right font-semibold px-2 py-3">נכסים בשוק</th>
+                    <th scope="col" className="text-right font-semibold px-4 py-3">מחיר מבוקש ממוצע</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-black/[0.06] border-t border-black/[0.06]">
+                  {priced.map((n) => (
+                    <tr key={n.id}>
+                      <th scope="row" className="text-right font-semibold px-4 py-3">
+                        <Link href={`/neighborhoods/${n.id}`} className="underline decoration-[var(--color-gold)] underline-offset-4">{n.neighborhood}</Link>
+                      </th>
+                      <td className="px-2 py-3 text-[var(--color-luxury-black)]/70">{n.stats.count}</td>
+                      <td className="px-4 py-3 font-bold">{formatPrice(n.stats.average!)}</td>
+                    </tr>
+                  ))}
+                  <tr className="bg-[var(--color-cream)]/60">
+                    <th scope="row" className="text-right font-black px-4 py-3">כל כפר סבא</th>
+                    <td className="px-2 py-3 text-[var(--color-luxury-black)]/70">{stats.city.count}</td>
+                    <td className="px-4 py-3 font-black">{formatPrice(stats.city.average!)}</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p className="mt-3 text-xs text-[var(--color-luxury-black)]/65 leading-relaxed">
+                מבוסס על נכסים למגורים שהוצעו למכירה בכפר סבא ב-60 הימים האחרונים. אלה מחירים מבוקשים, לא מחירי עסקאות.
+                הממוצע כולל דירות ובתים, ולכן שכונה עם הרבה בתים פרטיים תיראה יקרה יותר. מוצגות רק שכונות עם {MIN_SAMPLE} נכסים ומעלה.
+              </p>
+            </section>
+          )}
+
+          <section className="mt-14">
+            <h2 className={`${h2} mb-6`}>איך בוחרים משרד תיווך בכפר סבא</h2>
+            <ol className="space-y-6">
+              {CHECKLIST.map((c, i) => (
+                <li key={c.title} className="flex gap-4">
+                  <span className="text-xl font-black text-[var(--color-gold)] w-5 shrink-0" aria-hidden>{i + 1}</span>
+                  <div>
+                    <h3 className="font-black text-[var(--color-luxury-black)]">{c.title}</h3>
+                    <p className="mt-1 text-[0.95rem] text-[var(--color-luxury-black)]/70 leading-relaxed">{c.ask}</p>
+                    <p className="mt-1 text-[0.95rem] text-[var(--color-luxury-black)] leading-relaxed"><strong>אצלנו:</strong> {c.us}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+
           <h2 className={`${h2} mt-14 mb-6`}>מה המשרד עושה בשבילכם</h2>
           <div className="space-y-5">
             {SERVICES.map((s) => (
@@ -191,6 +295,28 @@ export default async function KfarSabaAgencyPage() {
               </section>
             ))}
           </div>
+
+          {(agents || []).length > 0 && (
+            <section className="mt-14">
+              <h2 className={`${h2} mb-6`}>מי ילווה אתכם</h2>
+              <ul className="grid gap-4 sm:grid-cols-2">
+                {agents!.map((a) => (
+                  <li key={a.slug}>
+                    <Link href={`/team/${a.slug}`} className="flex items-center gap-4 rounded-2xl bg-white border border-black/8 p-4 hover:border-[var(--color-gold)] transition-colors">
+                      {a.photo_url && (
+                        <Image src={a.photo_url} alt={`${a.first_name} ${a.last_name}`} width={64} height={64}
+                          className="w-16 h-16 rounded-full object-cover" style={{ objectPosition: a.photo_position || "top" }} />
+                      )}
+                      <span>
+                        <span className="block font-black text-[var(--color-luxury-black)]">{a.first_name} {a.last_name}</span>
+                        <span className="block text-sm text-[var(--color-luxury-black)]/65">סוכן נדל&quot;ן{a.city ? `, ${a.city}` : ""}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {listings.length > 0 && (
             <section className="mt-14">
