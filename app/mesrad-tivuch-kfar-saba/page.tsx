@@ -113,7 +113,7 @@ function RoomPrice({ stat }: { stat?: RoomStat }) {
   return (
     <>
       <span className="block font-bold">{formatPrice(stat.average!)}</span>
-      <span className="block text-xs text-[var(--color-luxury-black)]/65">לפי {stat.count} דירות</span>
+      <span className="block text-xs text-[var(--color-luxury-black)]/65">{stat.count} דירות</span>
     </>
   );
 }
