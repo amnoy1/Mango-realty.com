@@ -67,8 +67,8 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
   const four = stats.city.byRooms.find((r) => r.label.startsWith("4"));
   const faq = [
     ...(four ? [{
-      q: `כמה עולה דירת 4 חדרים ב${c.name}?`,
-      a: `לפי ${four.count} דירות 4 חדרים המוצעות כעת למכירה ב${c.name}, המחיר המבוקש הממוצע הוא כ-${formatPrice(four.average!)}. זהו מחיר שיווק, לא מחיר עסקה.`,
+      q: `כמה עולה דירת 4 חדרים ב${c.name} עכשיו?`,
+      a: `לפי ${four.count} דירות 4 חדרים שמוצעות ברגע זה למכירה ב${c.name}, המחיר המבוקש הממוצע עכשיו הוא כ-${formatPrice(four.average!)}. זהו מחיר שיווק, לא מחיר עסקה.`,
     }] : []),
     ...c.faq,
   ];

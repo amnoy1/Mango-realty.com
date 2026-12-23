@@ -1,5 +1,5 @@
 import { BarChart3, Info } from "lucide-react";
-import { formatPrice, MIN_SAMPLE, type MarketStats } from "@/lib/market-stats";
+import { formatPrice, todayHe, MIN_SAMPLE, type MarketStats } from "@/lib/market-stats";
 
 // Asking-price snapshot from listings on the market right now (Mango + partner
 // offices). Server component: rendered into the cached page, no client JS.
@@ -13,19 +13,19 @@ export default function MarketStatsBox({ stats, place }: { stats: MarketStats; p
         <h2 className="text-xl font-black text-[var(--color-luxury-black)]">מחירי שיווק ב{place} עכשיו</h2>
       </div>
       <p className="text-sm text-[var(--color-luxury-black)]/50 mb-6">
-        לפי {stats.count} נכסים למגורים המוצעים כעת למכירה ב{place}
+        לפי {stats.count} נכסים למגורים שמוצעים ברגע זה למכירה ב{place}, נכון ל-{todayHe()}
       </p>
 
       {enough ? (
         <>
           <div className="grid grid-cols-2 gap-4 mb-6">
             <div className="rounded-2xl bg-white px-5 py-4">
-              <div className="text-xs text-[var(--color-luxury-black)]/45 mb-1">מחיר מבוקש ממוצע</div>
+              <div className="text-xs text-[var(--color-luxury-black)]/45 mb-1">מחיר מבוקש ממוצע עכשיו</div>
               <div className="text-2xl font-black text-[var(--color-luxury-black)]">{formatPrice(stats.average!)}</div>
             </div>
             {stats.averagePerSqm !== null && (
               <div className="rounded-2xl bg-white px-5 py-4">
-                <div className="text-xs text-[var(--color-luxury-black)]/45 mb-1">מחיר מבוקש ממוצע למ&quot;ר</div>
+                <div className="text-xs text-[var(--color-luxury-black)]/45 mb-1">מחיר מבוקש ממוצע למ&quot;ר עכשיו</div>
                 <div className="text-2xl font-black text-[var(--color-luxury-black)]">{formatPrice(stats.averagePerSqm)}</div>
               </div>
             )}
@@ -38,7 +38,7 @@ export default function MarketStatsBox({ stats, place }: { stats: MarketStats; p
                 <tr className="text-[var(--color-luxury-black)]/45 text-xs">
                   <th scope="col" className="text-right font-semibold pb-2">מספר חדרים</th>
                   <th scope="col" className="text-right font-semibold pb-2">נכסים בשוק</th>
-                  <th scope="col" className="text-right font-semibold pb-2">מחיר מבוקש ממוצע</th>
+                  <th scope="col" className="text-right font-semibold pb-2">מחיר מבוקש ממוצע עכשיו</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-black/[0.06]">

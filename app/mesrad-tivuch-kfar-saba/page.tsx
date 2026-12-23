@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { MapPin, Phone, Clock, BadgeCheck } from "lucide-react";
-import { getCityStats, formatPrice as rawPrice, MIN_SAMPLE } from "@/lib/market-stats";
+import { getCityStats, formatPrice as rawPrice, todayHe, MIN_SAMPLE } from "@/lib/market-stats";
 import { createPublicClient } from "@/lib/supabase/server";
 import Footer from "@/components/layout/Footer";
 import PropertyCard, { type Property } from "@/components/ui/PropertyCard";
@@ -28,7 +28,7 @@ const FALLBACK = "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w
 
 const TITLE = "משרד תיווך בכפר סבא";
 const DESCRIPTION =
-  "מנגו נדל\"ן, משרד תיווך בכפר סבא ברחוב רפפורט 3. מחירי שיווק עדכניים לפי שכונה, נכסים למכירה, ואיך בוחרים משרד תיווך בעיר. 052-5403338.";
+  "מנגו נדל\"ן, משרד תיווך בכפר סבא ברחוב רפפורט 3. כמה עולה דירה בעיר עכשיו, לפי חדרים ושכונה, נכסים למכירה, ואיך בוחרים משרד תיווך בעיר. 052-5403338.";
 
 export const metadata: Metadata = {
   title: `${TITLE} | מנגו נדל"ן`,
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
 const SERVICES = [
   {
     title: "מוכרים דירה או בית בכפר סבא",
-    body: "ניתוח שוק מבוסס עסקאות אמת ותמחור מדויק, צילום מקצועי, פרסום באתר ובלוחות המובילים, קמפיינים ממומנים ואורגניים ברשתות החברתיות ושיתופי פעולה עם משרדי תיווך באזור. לאורך הדרך תקבלו דוחות מצב תקופתיים.",
+    body: "ניתוח שוק מבוסס עסקאות אמת ותמחור מדויק, צילום מקצועי, פרסום באתר ובלוחות המובילים, קמפיינים מבוססי ביצועים ברשתות החברתיות ושיתופי פעולה עם משרדי תיווך באזור. לאורך הדרך תקבלו דוחות מצב תקופתיים.",
     href: "/sell",
     cta: "לפנייה של מוכרים",
   },
@@ -85,6 +85,29 @@ const CHECKLIST = [
   },
 ];
 
+function PriceTable({ first, rows }: { first: string; rows: { key: string; name: React.ReactNode; count: number; average: number }[] }) {
+  return (
+    <table className="w-full text-sm bg-white rounded-2xl overflow-hidden border border-black/8">
+      <thead>
+        <tr className="text-[var(--color-luxury-black)]/65 text-xs">
+          <th scope="col" className="text-right font-semibold px-4 py-3">{first}</th>
+          <th scope="col" className="text-right font-semibold px-2 py-3">דירות בשוק</th>
+          <th scope="col" className="text-right font-semibold px-4 py-3">מחיר ממוצע עכשיו</th>
+        </tr>
+      </thead>
+      <tbody className="divide-y divide-black/[0.06] border-t border-black/[0.06]">
+        {rows.map((r) => (
+          <tr key={r.key}>
+            <th scope="row" className="text-right font-semibold px-4 py-3">{r.name}</th>
+            <td className="px-2 py-3 text-[var(--color-luxury-black)]/70">{r.count}</td>
+            <td className="px-4 py-3 font-bold">{formatPrice(r.average)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 export default async function KfarSabaAgencyPage() {
   const supabase = await createPublicClient();
   const [{ data: props }, { data: hoods }, { data: agents }, stats] = await Promise.all([
@@ -107,11 +130,11 @@ export default async function KfarSabaAgencyPage() {
   // Neighborhoods with enough listings for an average, busiest first.
   const priced = neighborhoods
     .map((n) => ({ ...n, stats: stats.hoods[n.neighborhood] }))
-    .filter((n) => n.stats?.average != null)
-    .sort((a, b) => b.stats.count - a.stats.count);
+    .filter((n) => n.stats?.family.average != null)
+    .sort((a, b) => b.stats.family.count - a.stats.family.count);
   const four = stats.city.byRooms.find((r) => r.label.startsWith("4"));
   const now = new Date();
-  const today = new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jerusalem" }).format(now);
+  const today = todayHe(now);
 
   const faq = [
     {
@@ -119,8 +142,8 @@ export default async function KfarSabaAgencyPage() {
       a: "בודקים ארבעה דברים: רישיון תיווך בתוקף, היכרות עם השכונה, מחיר שמנומק בנתונים ותוכנית שיווק ברורה.",
     },
     ...(four ? [{
-      q: "כמה עולה דירת 4 חדרים בכפר סבא?",
-      a: `נכון ל-${today}, המחיר המבוקש הממוצע הוא כ-${formatPrice(four.average!)}, לפי ${four.count} דירות 4 חדרים שמוצעות למכירה בעיר. זהו מחיר מבוקש, לא מחיר עסקה.`,
+      q: "כמה עולה דירת 4 חדרים בכפר סבא עכשיו?",
+      a: `המחיר המבוקש הממוצע עכשיו, נכון ל-${today}, הוא כ-${formatPrice(four.average!)}, לפי ${four.count} דירות 4 חדרים שמוצעות ברגע זה למכירה בעיר. זהו מחיר מבוקש, לא מחיר עסקה.`,
     }] : []),
     {
       q: "איפה נמצא משרד התיווך של מנגו נדל\"ן בכפר סבא?",
@@ -136,7 +159,7 @@ export default async function KfarSabaAgencyPage() {
     },
     {
       q: "מה כולל שיווק של דירה למכירה בכפר סבא?",
-      a: "ניתוח שוק מבוסס עסקאות אמת, תמחור, צילום מקצועי, פרסום באתר ובלוחות המובילים, קמפיינים ברשתות החברתיות, שיתופי פעולה עם משרדי תיווך באזור ודוחות מצב תקופתיים.",
+      a: "ניתוח שוק מבוסס עסקאות אמת, תמחור, צילום מקצועי, פרסום באתר ובלוחות המובילים, קמפיינים מבוססי ביצועים ברשתות החברתיות, שיתופי פעולה עם משרדי תיווך באזור ודוחות מצב תקופתיים.",
     },
     {
       q: "איך מחפשים דירה בכפר סבא דרך המשרד?",
@@ -182,8 +205,9 @@ export default async function KfarSabaAgencyPage() {
             </p>
             {stats.city.average !== null && (
               <p className="mt-3 text-[1.05rem] leading-relaxed text-[var(--color-luxury-black)]/80">
-                נכון ל-{today} אנחנו עוקבים אחרי {stats.city.count} נכסים למגורים שמוצעים למכירה בכפר סבא.
-                {four && <> המחיר המבוקש הממוצע לדירת 4 חדרים הוא כ-{formatPrice(four.average!)}.</>}
+                <strong>עכשיו בשוק:</strong> {stats.city.count} נכסים למגורים מוצעים ברגע זה למכירה בכפר סבא.
+                {four && <> המחיר המבוקש הממוצע לדירת 4 חדרים עכשיו הוא כ-{formatPrice(four.average!)}.</>}{" "}
+                נכון ל-{today}.
               </p>
             )}
             <div className="mt-6 flex flex-wrap gap-3">
@@ -223,41 +247,36 @@ export default async function KfarSabaAgencyPage() {
             </li>
           </ul>
 
-          {/* Live asking prices by neighborhood */}
-          {priced.length > 0 && (
+          {/* Live asking prices: the city by rooms, then neighborhoods for 4-5 rooms */}
+          {stats.city.byRooms.length > 0 && (
             <section className="mt-14">
-              <h2 className={`${h2} mb-2`}>מחירי דירות ובתים בכפר סבא לפי שכונה</h2>
+              <h2 className={`${h2} mb-2`}>כמה עולה דירה בכפר סבא עכשיו</h2>
               <p className="text-[var(--color-luxury-black)]/65 text-[0.95rem] mb-5">
-                מחיר מבוקש ממוצע של נכסים למגורים שמוצעים עכשיו למכירה, נכון ל-{today}.
+                מחיר מבוקש ממוצע של דירות שמוצעות ברגע זה למכירה, לפי מספר חדרים. נכון ל-{today}.
               </p>
-              <table className="w-full text-sm bg-white rounded-2xl overflow-hidden border border-black/8">
-                <thead>
-                  <tr className="text-[var(--color-luxury-black)]/65 text-xs">
-                    <th scope="col" className="text-right font-semibold px-4 py-3">שכונה</th>
-                    <th scope="col" className="text-right font-semibold px-2 py-3">נכסים בשוק</th>
-                    <th scope="col" className="text-right font-semibold px-4 py-3">מחיר מבוקש ממוצע</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-black/[0.06] border-t border-black/[0.06]">
-                  {priced.map((n) => (
-                    <tr key={n.id}>
-                      <th scope="row" className="text-right font-semibold px-4 py-3">
-                        <Link href={`/neighborhoods/${n.id}`} className="underline decoration-[var(--color-gold)] underline-offset-4">{n.neighborhood}</Link>
-                      </th>
-                      <td className="px-2 py-3 text-[var(--color-luxury-black)]/70">{n.stats.count}</td>
-                      <td className="px-4 py-3 font-bold">{formatPrice(n.stats.average!)}</td>
-                    </tr>
-                  ))}
-                  <tr className="bg-[var(--color-cream)]/60">
-                    <th scope="row" className="text-right font-black px-4 py-3">כל כפר סבא</th>
-                    <td className="px-2 py-3 text-[var(--color-luxury-black)]/70">{stats.city.count}</td>
-                    <td className="px-4 py-3 font-black">{formatPrice(stats.city.average!)}</td>
-                  </tr>
-                </tbody>
-              </table>
+              <PriceTable
+                first="גודל הדירה"
+                rows={stats.city.byRooms.map((b) => ({ key: b.label, name: b.label, count: b.count, average: b.average! }))}
+              />
+
+              {priced.length > 0 && (
+                <>
+                  <h2 className={`${h2} mt-12 mb-2`}>מחירי דירות 4-5 חדרים לפי שכונה, עכשיו</h2>
+                  <p className="text-[var(--color-luxury-black)]/65 text-[0.95rem] mb-5">
+                    דירות 4 ו-5 חדרים הן רוב הדירות שמוצעות היום בעיר, ולכן הן ההשוואה הטובה ביותר בין שכונות.
+                  </p>
+                  <PriceTable
+                    first="שכונה"
+                    rows={priced.map((n) => ({
+                      key: n.id, count: n.stats.family.count, average: n.stats.family.average!,
+                      name: <Link href={`/neighborhoods/${n.id}`} className="underline decoration-[var(--color-gold)] underline-offset-4">{n.neighborhood}</Link>,
+                    }))}
+                  />
+                </>
+              )}
               <p className="mt-3 text-xs text-[var(--color-luxury-black)]/65 leading-relaxed">
-                מבוסס על נכסים למגורים שהוצעו למכירה בכפר סבא ב-60 הימים האחרונים. אלה מחירים מבוקשים, לא מחירי עסקאות.
-                הממוצע כולל דירות ובתים, ולכן שכונה עם הרבה בתים פרטיים תיראה יקרה יותר. מוצגות רק שכונות עם {MIN_SAMPLE} נכסים ומעלה.
+                הנתונים מתעדכנים באופן שוטף, לפי נכסים שהוצעו למכירה ב-60 הימים האחרונים. אלה מחירים מבוקשים, לא מחירי עסקאות.
+                הטבלאות כוללות דירות בלבד, בלי בתים פרטיים, ורק היכן שיש {MIN_SAMPLE} דירות ומעלה.
               </p>
             </section>
           )}

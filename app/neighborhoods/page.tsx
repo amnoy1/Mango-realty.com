@@ -89,7 +89,7 @@ export default async function NeighborhoodsPage() {
                 <p className="text-white/85 mt-2 max-w-2xl text-sm md:text-base">{c.tagline}</p>
                 {stats.average !== null && (
                   <p className="text-white/75 mt-2 text-sm">
-                    מחיר מבוקש ממוצע {formatPrice(stats.average)} · {stats.count} נכסים למגורים בשוק עכשיו
+                    מחיר מבוקש ממוצע עכשיו: {formatPrice(stats.average)} · {stats.count} נכסים למגורים בשוק
                   </p>
                 )}
                 <span className="inline-block mt-4 rounded-full bg-[var(--color-gold)] text-[var(--color-luxury-black)] font-bold text-sm px-5 py-2 group-hover:brightness-110">

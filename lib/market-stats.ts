@@ -30,6 +30,9 @@ export interface MarketStats {
   average: number | null;     // average asking price (null if count < MIN_SAMPLE)
   averagePerSqm: number | null;
   byRooms: RoomStat[];        // only buckets that reach MIN_SAMPLE
+  // 4-5 room apartments together: most of the market, and the only room range
+  // with enough listings in most neighborhoods (Amir, 2026-12-23).
+  family: { count: number; average: number | null };
 }
 
 interface Row { city: string | null; neighborhood: string | null; property_type: string | null; price: number | null; rooms: number | null; area_sqm: number | null }
@@ -56,7 +59,9 @@ function compute(rows: Row[]): MarketStats {
     const inB = rows.filter((r) => r.rooms != null && b.test(r.rooms) && !HOUSES.has(r.property_type!)).map((r) => r.price!);
     if (inB.length >= MIN_SAMPLE) byRooms.push({ label: b.label, count: inB.length, average: mean(inB) });
   }
+  const fam = rows.filter((r) => r.rooms != null && r.rooms >= 4 && r.rooms < 6 && !HOUSES.has(r.property_type!)).map((r) => r.price!);
   return {
+    family: { count: fam.length, average: fam.length >= MIN_SAMPLE ? mean(fam) : null },
     count: rows.length,
     average: rows.length >= MIN_SAMPLE ? mean(prices) : null,
     averagePerSqm: perSqm.length >= MIN_SAMPLE ? Math.round(mean(perSqm)! / 100) * 100 : null,
@@ -98,6 +103,11 @@ export async function getCityStats(city: string): Promise<{ city: MarketStats; c
 export async function getNeighborhoodStats(city: string, neighborhood: string): Promise<MarketStats> {
   const rows = await freshRows(city);
   return compute(rows.filter((r) => r.neighborhood === neighborhood));
+}
+
+/** "23 בדצמבר 2026" in Israel time: every price on the site says when "now" is. */
+export function todayHe(d = new Date()): string {
+  return new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jerusalem" }).format(d);
 }
 
 export function formatPrice(n: number): string {
