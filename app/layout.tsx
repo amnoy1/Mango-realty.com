@@ -9,10 +9,10 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://mango-realty-com.v
 
 export const metadata: Metadata = {
   title: {
-    default: "Mango Realty | תיווך ושיווק נדל\"ן בכפר סבא, אלפי מנשה, רעננה, הרצליה והוד השרון",
+    default: "משרד תיווך בכפר סבא והשרון | מנגו נדל\"ן Mango Realty",
     template: "%s | Mango Realty",
   },
-  description: "מנגו נדל\"ן — משרד תיווך נדל\"ן מוביל באזורי הביקוש בישראל. דירות, בתים, נדל\"ן מסחרי וקרקעות. סוכן קונים אישי לכל קונה.",
+  description: "מנגו נדל\"ן, משרד תיווך בכפר סבא, אלפי מנשה, רעננה, הרצליה והוד השרון. דירות, בתים, נדל\"ן מסחרי וקרקעות. 500+ עסקאות מוצלחות. סוכן קונים אישי לכל קונה.",
   metadataBase: new URL(SITE_URL),
   alternates: { canonical: "/" },
   openGraph: {
@@ -34,7 +34,7 @@ const orgJsonLd = {
   "alternateName": "מנגו נדל\"ן",
   "url": SITE_URL,
   "logo": `${SITE_URL}/logo.png`,
-  "description": "משרד תיווך נדל\"ן מוביל באזורי הביקוש בישראל. דירות, בתים, נדל\"ן מסחרי וקרקעות.",
+  "description": "משרד תיווך בכפר סבא, ברחוב רפפורט 3, הפעיל גם באלפי מנשה, רעננה, הרצליה והוד השרון. דירות, בתים, נדל\"ן מסחרי וקרקעות.",
   "telephone": "+972-52-540-3338",
   "foundingDate": "2017",
   "founder": { "@type": "Person", "name": "אמיר נוי" },
@@ -73,6 +73,8 @@ const orgJsonLd = {
     "https://www.instagram.com/amirnoy",
     "https://www.facebook.com/mangorealty1",
     "https://maps.google.com/?cid=3175930391217432481",
+    "https://www.madlan.co.il/agentsOffice/re_office_gTBy1IxVeKR",
+    "https://www.yad2.co.il/realestate/agency/6017515/forsale",
   ],
 };
 

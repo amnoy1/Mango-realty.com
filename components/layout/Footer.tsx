@@ -7,6 +7,7 @@ const NAV = [
   { label: "מדריכים", href: "/neighborhoods" },
   { label: "הצוות", href: "/team" },
   { label: "אודות", href: "/about" },
+  { label: "משרד תיווך בכפר סבא", href: "/mesrad-tivuch-kfar-saba" },
 ];
 
 export default async function Footer() {
@@ -27,7 +28,7 @@ export default async function Footer() {
           <div className="md:col-span-2">
             <Image src="/logo.png" alt="Mango Real Estate" width={56} height={56} className="rounded-xl mb-3" />
             <p className="text-[var(--color-luxury-black)]/40 text-sm leading-relaxed max-w-xs mb-6 mt-3">
-              משרד תיווך נדל&quot;ן מוביל המתמחה באזורי הביקוש. עם סוכן קונים אישי, מצאו את הנכס המושלם שלכם.
+              מנגו נדל&quot;ן, משרד תיווך בכפר סבא, אלפי מנשה, רעננה, הרצליה והוד השרון. עם סוכן קונים אישי, מצאו את הנכס המושלם שלכם.
             </p>
             <div className="space-y-2.5 text-sm text-[var(--color-luxury-black)]/40">
               <div className="flex items-center gap-2.5">

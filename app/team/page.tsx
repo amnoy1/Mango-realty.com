@@ -4,9 +4,9 @@ import Link from "next/link";
 import Footer from "@/components/layout/Footer";
 
 export const metadata = {
-  title: "הצוות",
+  title: "הצוות: סוכני נדל\"ן בכפר סבא והשרון",
   alternates: { canonical: "/team" },
-  description: "הכירו את צוות הסוכנים המקצועי של מנגו נדל\"ן — מומחי נדל\"ן באזורי הביקוש",
+  description: "הכירו את סוכני הנדל\"ן של מנגו נדל\"ן, משרד תיווך בכפר סבא, אלפי מנשה, רעננה, הרצליה והוד השרון.",
 };
 
 export const revalidate = 300;

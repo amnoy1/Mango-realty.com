@@ -124,7 +124,7 @@ export default function AboutPage() {
           <section className="mt-14 text-center">
             <p className="flex items-center justify-center gap-2 text-[var(--color-luxury-black)]/70">
               <MapPin size={16} className="text-[var(--color-gold)]" aria-hidden />
-              משרדנו: רפפורט 3, קומה 14, כפר סבא
+              <Link href="/mesrad-tivuch-kfar-saba" className="underline decoration-[var(--color-gold)] underline-offset-4">משרד התיווך שלנו בכפר סבא</Link>: רפפורט 3, קומה 14
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Link

@@ -179,6 +179,15 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
             </section>
           )}
 
+          {c.slug === "kfar-saba" && (
+            <p className="mt-12 text-[var(--color-luxury-black)]/75">
+              מחפשים ליווי בקנייה או במכירה? הכירו את{" "}
+              <Link href="/mesrad-tivuch-kfar-saba" className="font-bold underline decoration-[var(--color-gold)] decoration-2 underline-offset-4">
+                משרד התיווך שלנו בכפר סבא
+              </Link>.
+            </p>
+          )}
+
           {/* FAQ */}
           <section className="mt-12 pt-10 border-t border-black/8">
             <h2 className="text-xl font-black text-[var(--color-luxury-black)] mb-4">שאלות נפוצות על {c.name}</h2>
