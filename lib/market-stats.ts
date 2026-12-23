@@ -30,9 +30,10 @@ export interface MarketStats {
   average: number | null;     // average asking price (null if count < MIN_SAMPLE)
   averagePerSqm: number | null;
   byRooms: RoomStat[];        // only buckets that reach MIN_SAMPLE
+  asOf: string;               // "23 בדצמבר 2026", see asOfHe
 }
 
-interface Row { city: string | null; neighborhood: string | null; property_type: string | null; price: number | null; rooms: number | null; area_sqm: number | null }
+interface Row { city: string | null; neighborhood: string | null; property_type: string | null; price: number | null; rooms: number | null; area_sqm: number | null; last_seen_date: string | null }
 
 function mean(xs: number[]): number | null {
   if (!xs.length) return null;
@@ -48,7 +49,7 @@ const BUCKETS: { label: string; test: (r: number) => boolean }[] = [
   { label: "6 חדרים ומעלה", test: (r) => r >= 6 },
 ];
 
-function compute(rows: Row[]): MarketStats {
+function compute(rows: Row[], asOf: string): MarketStats {
   const prices = rows.map((r) => r.price!);
   const perSqm = rows.filter((r) => r.area_sqm && r.area_sqm >= 30).map((r) => r.price! / r.area_sqm!);
   const byRooms: RoomStat[] = [];
@@ -57,6 +58,7 @@ function compute(rows: Row[]): MarketStats {
     if (inB.length >= MIN_SAMPLE) byRooms.push({ label: b.label, count: inB.length, average: mean(inB) });
   }
   return {
+    asOf,
     count: rows.length,
     average: rows.length >= MIN_SAMPLE ? mean(prices) : null,
     averagePerSqm: perSqm.length >= MIN_SAMPLE ? Math.round(mean(perSqm)! / 100) * 100 : null,
@@ -71,7 +73,7 @@ async function freshRows(city: string): Promise<Row[]> {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { data } = await (db as any)
       .from("whatsapp_properties")
-      .select("city, neighborhood, property_type, price, rooms, area_sqm")
+      .select("city, neighborhood, property_type, price, rooms, area_sqm, last_seen_date")
       .eq("city", city)
       .gte("last_seen_date", since)
       .limit(5000);
@@ -87,22 +89,34 @@ async function freshRows(city: string): Promise<Row[]> {
 /** City-wide stats, a per-neighborhood listing count, and the same stats per neighborhood. */
 export async function getCityStats(city: string): Promise<{ city: MarketStats; counts: Record<string, number>; hoods: Record<string, MarketStats> }> {
   const rows = await freshRows(city);
+  const asOf = asOfHe(rows.map((r) => r.last_seen_date));
   const groups: Record<string, Row[]> = {};
   for (const r of rows) if (r.neighborhood) (groups[r.neighborhood] ||= []).push(r);
   const counts: Record<string, number> = {};
   const hoods: Record<string, MarketStats> = {};
-  for (const [name, list] of Object.entries(groups)) { counts[name] = list.length; hoods[name] = compute(list); }
-  return { city: compute(rows), counts, hoods };
+  for (const [name, list] of Object.entries(groups)) { counts[name] = list.length; hoods[name] = compute(list, asOf); }
+  return { city: compute(rows, asOf), counts, hoods };
 }
 
 export async function getNeighborhoodStats(city: string, neighborhood: string): Promise<MarketStats> {
   const rows = await freshRows(city);
-  return compute(rows.filter((r) => r.neighborhood === neighborhood));
+  // Freshness is judged on the whole city: a quiet neighborhood is not a stopped feed.
+  return compute(rows.filter((r) => r.neighborhood === neighborhood), asOfHe(rows.map((r) => r.last_seen_date)));
 }
 
-/** "23 בדצמבר 2026" in Israel time: every price on the site says when "now" is. */
-export function todayHe(d = new Date()): string {
-  return new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jerusalem" }).format(d);
+/**
+ * The "נכון ל-" date shown next to every price (Amir, 2026-12-23): today, as long
+ * as listings keep coming in. If the WhatsApp feed has been silent for more than
+ * STALE_DAYS, the date of the last listing seen instead, so the page never claims
+ * old prices are from today.
+ */
+const STALE_DAYS = 3;
+export function asOfHe(seen: (string | null)[], now = new Date()): string {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(now); // YYYY-MM-DD
+  const last = seen.reduce<string>((m, d) => (d && d.slice(0, 10) > m ? d.slice(0, 10) : m), "");
+  const silentDays = last ? (Date.parse(today) - Date.parse(last)) / 86_400_000 : 0;
+  const day = silentDays > STALE_DAYS ? last : today;
+  return new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(day));
 }
 
 export function formatPrice(n: number): string {

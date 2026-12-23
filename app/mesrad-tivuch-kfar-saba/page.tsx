@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { MapPin, Phone, Clock, BadgeCheck } from "lucide-react";
-import { getCityStats, formatPrice as rawPrice, todayHe, MIN_SAMPLE, type RoomStat } from "@/lib/market-stats";
+import { getCityStats, formatPrice as rawPrice, MIN_SAMPLE, type RoomStat } from "@/lib/market-stats";
 import { createPublicClient } from "@/lib/supabase/server";
 import Footer from "@/components/layout/Footer";
 import PropertyCard, { type Property } from "@/components/ui/PropertyCard";
@@ -151,7 +151,7 @@ export default async function KfarSabaAgencyPage() {
     .sort((a, b) => b.total - a.total);
   const four = stats.city.byRooms.find((r) => r.label.startsWith("4"));
   const now = new Date();
-  const today = todayHe(now);
+  const today = stats.city.asOf; // today, or the last update if the feed stopped
 
   const faq = [
     {

@@ -1,5 +1,5 @@
 import { BarChart3, Info } from "lucide-react";
-import { formatPrice, todayHe, MIN_SAMPLE, type MarketStats } from "@/lib/market-stats";
+import { formatPrice, MIN_SAMPLE, type MarketStats } from "@/lib/market-stats";
 
 // Asking-price snapshot from listings on the market right now (Mango + partner
 // offices). Server component: rendered into the cached page, no client JS.
@@ -13,7 +13,7 @@ export default function MarketStatsBox({ stats, place }: { stats: MarketStats; p
         <h2 className="text-xl font-black text-[var(--color-luxury-black)]">מחירי שיווק ב{place} עכשיו</h2>
       </div>
       <p className="text-sm text-[var(--color-luxury-black)]/50 mb-6">
-        לפי {stats.count} נכסים למגורים שמוצעים ברגע זה למכירה ב{place}, נכון ל-{todayHe()}
+        לפי {stats.count} נכסים למגורים שמוצעים ברגע זה למכירה ב{place}, נכון ל-{stats.asOf}
       </p>
 
       {enough ? (
