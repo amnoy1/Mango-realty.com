@@ -6,7 +6,7 @@ Hebrew-first, RTL, Next.js 15 App Router, Tailwind v4, Supabase, Vercel.
 
 ## קישורים
 - **GitHub**: https://github.com/amnoy1/Mango-realty.com
-- **Live**: https://mango-realty-com.vercel.app
+- **Live**: https://mango-realty.com
 - **Supabase**: https://sgrphwunigmsdtbmilgd.supabase.co (Frankfurt)
 - **Working dir**: `c:\מנגו AI\mango-realty.com`
 
@@ -31,7 +31,7 @@ Hebrew-first, RTL, Next.js 15 App Router, Tailwind v4, Supabase, Vercel.
 ```
 Fonts: Heebo (headings) / Assistant (body) / Playfair Display (serif accents)
 
-## מה בנוי (סטטוס 2026-07-23)
+## מה בנוי (סטטוס 2026-12-24)
 
 ### Public Site
 - **Navbar** — גלובלי ב-`app/layout.tsx` דרך `ConditionalNavbar` (מוסתר על /admin)
@@ -70,6 +70,10 @@ Fonts: Heebo (headings) / Assistant (body) / Playfair Display (serif accents)
   - טופס פנייה: שם, טלפון, עיר, סוג נכס, הערות → `POST /api/seller-leads`
   - 4 שלבי תהליך מכירה (dark cards)
   - `app/sell/page.tsx` (server, metadata) + `app/sell/SellPageClient.tsx` (client)
+
+- `/cities/kfar-saba` — עמוד עיר (`lib/cities.ts`), בתפריט תחת "מדריכים" (`/neighborhoods`)
+- `/mesrad-tivuch-kfar-saba` — עמוד "משרד תיווך בכפר סבא": מחירים עכשיו לפי חדרים ולפי שכונה
+- `/about`, `/accessibility`, `/privacy` (GA4 נטען רק אחרי אישור עוגיות)
 
 ### Admin Panel (`/admin`) — ✅ מוכן לשימוש
 - **כתובת אחת**: `/admin/login` → `/admin` — דשבורד מאוחד
@@ -220,7 +224,7 @@ NEXT_PUBLIC_SITE_URL = https://mango-realty.com
 - **סיסמת הדאטאבייס:**
   - האתר לא משתמש בה. הוא מתחבר עם `NEXT_PUBLIC_SUPABASE_ANON_KEY` ועם `SUPABASE_SERVICE_ROLE_KEY`.
   - הסיסמה נמצאת רק בסוד `SUPABASE_DB_URL` של ריפו הגיבוי. אחרי איפוס צריך לעדכן אותה שם.
-- **התמונות** (Supabase Storage) מועתקות כל יום ראשון ל-Google Drive של אמיר (חי מ-08.12). כרגע ההעתקה רצה מהמחשב של אמיר. גרסה בענן (GitHub Action) רצה כל יום ראשון, וההרצה הראשונה ב-20.12. הבדיקה שלה ב-21.12, ואחריה מכבים את ההעתקה מהמחשב. פירוט בסעיפים 2b ו-2c בספק.
+- **התמונות** (Supabase Storage) מועתקות כל יום ראשון ל-Google Drive של אמיר דרך GitHub Action בענן (חי מ-20.12). ההעתקה מהמחשב הוסרה ב-21.12.
 - **מכסת Supabase בתוכנית החינמית (12.12):**
   - התעבורה של התמונות עברה את 5GB: 6.3GB בחודש 16.11–16.12. יש תקופת חסד עד 09.01.2027, ואחריה Supabase יכולה לחסום.
   - הסיבה: הסורק של Meta הוריד את תמונות המקור (2–8MB) דרך תמונת תצוגת הקישור (og:image).
@@ -231,3 +235,19 @@ NEXT_PUBLIC_SITE_URL = https://mango-realty.com
   - תזכורת לבדיקה ב-20.12. פירוט בסעיף 2d בספק.
 - **עדיין לא מגובה:**
   - עותק של 10 משתני הסביבה של הפרויקט ב-Vercel, ביניהם `GMAIL_APP_PASSWORD`, מפתח Google Maps ו-`ANTHROPIC_API_KEY`. העותק צריך להישמר במנהל הסיסמאות של אמיר.
+
+## כללים של אמיר לטקסט ולמחירים באתר
+- **כתובת נכס:** רחוב + מספר + עיר בלבד, לא הכותרת השיווקית. `slug` הלטיני נעול ולא משתנה לעולם.
+- **מחירים:** הנוסחאות והסינון ב-`lib/market-stats.ts` (הכללים בראש הקובץ). בנוסף:
+  - 4 ו-5 חדרים תמיד בנפרד, אף פעם לא ממוצע משותף.
+  - מתחת לכל ממוצע מופיע מספר הדירות. פחות מ-5: "אין מספיק נתונים".
+  - ליד כל מחיר "עכשיו" והתאריך של היום. אם הנתונים לא התעדכנו יותר מ-3 ימים, מוצג תאריך העדכון האחרון.
+- **ניסוח קמפיינים:** תמיד "קמפיינים מבוססי ביצועים".
+- פנייה לגולש ברבים. מספרים אמיתיים בלבד, בלי סופרלטיבים שאין להם גיבוי.
+- `/about` והאקורדיון בדף הנכס: לא נוגעים בלי בקשה.
+
+## SEO / GEO (מצב ב-24.12.2026)
+- **נקודת מוצא מ-23.12:** 73 עמודים באינדקס, 17 קליקים מאז 26.11. בחיפוש "משרד תיווך בכפר סבא": מקום 3 במפה, לא בעמודים 1-2 של התוצאות הרגילות. גוגל AI המליץ על 6 משרדים אחרים.
+- **בדיקה חוזרת:** בסביבות 06.01.2027, עם אותן שאלות.
+- **אצל אמיר:** ביקורות בגוגל (היו 4, אוסף עכשיו), עדכון עסקאות במדלן (נעצרו ב-11/2021), T.co.il ודפי זהב.
+- **הוצע ולא הוחלט:** כתובות קריאות לשכונות (היום UUID) עם הפניות, עמוד מחירים נפרד, "מחירי דירות" בכותרות השכונות, טבלת מחירים חודשית.
