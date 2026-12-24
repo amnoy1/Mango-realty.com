@@ -94,7 +94,7 @@ Fonts: Heebo (headings) / Assistant (body) / Playfair Display (serif accents)
 - `components/admin/PropertyForm.tsx`:
   - **15 סוגי נכס**, פרטים טכניים, מאפיינים, תיאור
   - **שדה "סוכן מטפל"** — dropdown מטבלת הסוכנים
-  - SEO auto-fill, שדה "כתובת העמוד באתר" (`url_slug`) נוצר מהכותרת וניתן לעריכה
+  - SEO auto-fill, שדה "כתובת העמוד באתר" (`url_slug`) נוצר מרחוב + מספר + עיר (`addressSlug`; בלי רחוב: מהכותרת) וניתן לעריכה
 - `components/admin/ImageUploader.tsx` — drag & drop עד 20 תמונות
 - `components/admin/AgentForm.tsx` — שם/משפחה/טלפון/מייל/תמונה/אודות + **photo_position slider** (0-100 → `top` / `50% X%`)
 - **Featured properties** — כפתור ★ באדמין → `features.hero=true` → מוצג בעמוד הבית (עד 3)

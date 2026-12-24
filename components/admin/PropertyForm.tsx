@@ -1,6 +1,6 @@
 "use client";
 
-import { hebrewSlug } from "@/lib/property-url";
+import { addressSlug } from "@/lib/property-url";
 import { useState, useEffect, useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import ImageUploader from "./ImageUploader";
@@ -97,7 +97,7 @@ const BOOLEAN_FEATURES: { key: keyof PropertyFeatures; label: string }[] = [
   { key: "saferoom",  label: "ממ\"ד" },
 ];
 
-// The internal key (Latin only: it is also the photo folder in Storage). The public address is hebrewSlug().
+// The internal key (Latin only: it is also the photo folder in Storage). The public address is addressSlug().
 function generateSlug(title: string): string {
   return title
     .toLowerCase()
@@ -227,10 +227,8 @@ export default function PropertyForm({ initialData, onSubmit, agents = [] }: Pro
   function set<K extends keyof PropertyFormData>(key: K, value: PropertyFormData[K]) {
     setForm((prev) => {
       const next = { ...prev, [key]: value };
-      if (key === "title") {
-        if (!initialData?.slug) next.slug = generateSlug(value as string);
-        if (!slugManual) next.url_slug = hebrewSlug(value as string);
-      }
+      if (key === "title" && !initialData?.slug) next.slug = generateSlug(value as string);
+      if (!slugManual && (key === "title" || key === "street" || key === "city")) next.url_slug = addressSlug(next);
       return next;
     });
   }
@@ -335,13 +333,13 @@ export default function PropertyForm({ initialData, onSubmit, agents = [] }: Pro
             />
             <button
               type="button"
-              onClick={() => { setSlugManual(false); set("url_slug", hebrewSlug(form.title)); }}
+              onClick={() => { setSlugManual(false); set("url_slug", addressSlug(form)); }}
               className="text-xs text-[#F5A623] hover:underline whitespace-nowrap"
             >
               אפס
             </button>
           </div>
-          <p className="text-xs text-gray-500 mt-1.5">נוצרת לבד מהכותרת. אם משנים אותה, הכתובת הקודמת ממשיכה לעבוד ומעבירה לחדשה.</p>
+          <p className="text-xs text-gray-500 mt-1.5">נוצרת לבד מהרחוב, המספר והעיר. אם משנים אותה, הכתובת הקודמת ממשיכה לעבוד ומעבירה לחדשה.</p>
         </div>
 
         <div className="grid grid-cols-2 gap-4">

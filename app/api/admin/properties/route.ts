@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getNeighborhoodData, cleanPlace } from "@/lib/neighborhood";
 import { geocodeIsraeliAddress } from "@/lib/geocode";
 import { isAdmin } from "@/lib/admin-auth";
-import { freeValue, hebrewSlug } from "@/lib/property-url";
+import { addressSlug, freeValue, hebrewSlug } from "@/lib/property-url";
 
 export async function POST(request: NextRequest) {
   const supabaseUser = await createClient();
@@ -26,10 +26,10 @@ export async function POST(request: NextRequest) {
     if (coords) { lat = coords.lat; lng = coords.lng; }
   }
 
-  // Two listings may carry the same title (sold and listed again): the second gets -2.
+  // Two listings may carry the same address (sold and listed again): the second gets -2.
   const taken = (column: string) => async (v: string) =>
     !!(await supabase.from("properties").select("id").eq(column, v).limit(1).maybeSingle()).data;
-  const urlBase = hebrewSlug(body.url_slug || body.title || "");
+  const urlBase = hebrewSlug(body.url_slug || "") || addressSlug(body);
 
   const row = {
     slug:             body.slug ? await freeValue(body.slug, taken("slug")) : null,

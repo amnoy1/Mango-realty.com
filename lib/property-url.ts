@@ -2,13 +2,18 @@
 // sent to people are short (/p/1001), because WhatsApp shows a Hebrew address as a long line of %D7 codes.
 // `slug` is the old Latin address. It stays as the internal key (leads, Nir, photo folders) and still redirects.
 
-/** Title -> Hebrew address. Same rule as supabase/migrations/properties_url_slug.sql. */
-export function hebrewSlug(title: string): string {
-  return title
+/** Text -> Hebrew address. */
+export function hebrewSlug(text: string): string {
+  return text
     .toLowerCase()
     .replace(/["'׳״`]/g, "")
     .replace(/[^א-תa-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
+}
+
+/** Street, number and city only (Amir 2026-12-24), never the marketing title. No street (land): the title. */
+export function addressSlug(p: { street?: string | null; city?: string | null; title?: string | null }): string {
+  return hebrewSlug(p.street?.trim() ? `${p.street} ${p.city || ""}` : p.title || "");
 }
 
 type Addressed = { slug: string; url_slug?: string | null };

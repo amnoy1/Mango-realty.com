@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getNeighborhoodData, cleanPlace } from "@/lib/neighborhood";
 import { geocodeIsraeliAddress } from "@/lib/geocode";
 import { isAdmin } from "@/lib/admin-auth";
-import { freeValue, hebrewSlug } from "@/lib/property-url";
+import { addressSlug, freeValue, hebrewSlug } from "@/lib/property-url";
 
 export async function DELETE(
   request: NextRequest,
@@ -48,7 +48,7 @@ export async function PATCH(
   // `slug` is the key that leads and conversations hang on: an edit never changes it (Amir 2026-12-23).
   delete body.slug;
   if ("url_slug" in body) {
-    const base = hebrewSlug(body.url_slug || body.title || "");
+    const base = hebrewSlug(body.url_slug || "") || addressSlug(body);
     if (base) body.url_slug = await freeValue(base, async (v) =>
       !!(await supabase.from("properties").select("id").eq("url_slug", v).neq("id", id).limit(1).maybeSingle()).data);
     else delete body.url_slug;
