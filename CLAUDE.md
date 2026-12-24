@@ -43,7 +43,8 @@ Fonts: Heebo (headings) / Assistant (body) / Playfair Display (serif accents)
 - **Homepage**: Hero, Stats, FeaturedProperties, AIAgentSection, Neighborhoods, HowItWorks, Footer
   - **Hero tabs** — "קונים" (gold, active) + "מוכרים נכס?" (glass) מחוברים לשדה החיפוש כטאבים
 - `/properties` — רשימת כל הנכסים (סגנון cream כמו /neighborhoods, ללא strip שחור)
-- `/properties/[slug]` — דף נכס מלא:
+- `/p/[code]` — לינק קצר לשיתוף (`short_code`), מפנה לדף הנכס; `?s=whatsapp` הופך ל-utm
+- `/properties/[slug]` — דף נכס מלא. הכתובת היא `url_slug` בעברית; כתובות ישנות (`slug` הלטיני, `old_url_slugs`) מפנות אליה (308, `middleware.ts` + `lib/property-url.ts`):
   - Gallery slider + thumbnails
   - Google Maps embed (iframe, ללא key) + **Street View modal** ✅ עובד
     - ⚠️ Embed API `streetview` מקבל **רק lat/lng** — לא כתובת טקסט!
@@ -93,7 +94,7 @@ Fonts: Heebo (headings) / Assistant (body) / Playfair Display (serif accents)
 - `components/admin/PropertyForm.tsx`:
   - **15 סוגי נכס**, פרטים טכניים, מאפיינים, תיאור
   - **שדה "סוכן מטפל"** — dropdown מטבלת הסוכנים
-  - SEO auto-fill, slug auto-generate
+  - SEO auto-fill, שדה "כתובת העמוד באתר" (`url_slug`) נוצר מהכותרת וניתן לעריכה
 - `components/admin/ImageUploader.tsx` — drag & drop עד 20 תמונות
 - `components/admin/AgentForm.tsx` — שם/משפחה/טלפון/מייל/תמונה/אודות + **photo_position slider** (0-100 → `top` / `50% X%`)
 - **Featured properties** — כפתור ★ באדמין → `features.hero=true` → מוצג בעמוד הבית (עד 3)
@@ -159,7 +160,9 @@ Fonts: Heebo (headings) / Assistant (body) / Playfair Display (serif accents)
 
 ## DB Schema (עיקרי)
 ```sql
-properties: id, slug, title, price, price_type, property_type, status,
+properties: id, slug (מפתח פנימי נעול: לידים, שיחות, מוכרים, מתווכים ותיקיות תמונות. לא מוצג ולא משתנה),
+            url_slug (הכתובת הציבורית), short_code (/p/<code>, נעול), old_url_slugs (טריגר),
+            title, price, price_type, property_type, status,
             rooms, bathrooms, area_sqm, floor, total_floors,
             city, neighborhood, street, lat, lng,
             features (JSONB), images (text[]),
