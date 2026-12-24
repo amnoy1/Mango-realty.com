@@ -11,8 +11,10 @@ import {
   Home, Users, MessageCircle, Play, Loader2, CheckCircle2, AlertCircle,
 } from "lucide-react";
 
+import { propertyPath, publicSlug } from "@/lib/property-url";
+
 interface Property {
-  id: string; slug: string; title: string;
+  id: string; slug: string; url_slug: string | null; title: string;
   price: number; updated_price: number | null; city: string; status: string; images: string[];
   features: Record<string, unknown> | null;
 }
@@ -515,7 +517,7 @@ export default function AdminDashboard({
                       </td>
                       <td className="px-4 py-3">
                         <div className="font-semibold text-gray-900 leading-tight">{p.title}</div>
-                        <div className="text-gray-400 text-xs font-mono mt-0.5">{p.slug}</div>
+                        <div className="text-gray-400 text-xs mt-0.5">{publicSlug(p)}</div>
                       </td>
                       <td className="px-4 py-3 text-gray-700 font-medium">
                         {(p.updated_price || p.price) ? `₪${(p.updated_price || p.price).toLocaleString("he-IL")}` : "—"}
@@ -539,7 +541,7 @@ export default function AdminDashboard({
                           <Link href={`/admin/properties/${p.id}/edit`} prefetch={false} className="p-1.5 rounded-lg text-gray-400 hover:text-[#F5A623] hover:bg-[#F5A623]/8 transition-colors" title="עריכה">
                             <Pencil size={14} />
                           </Link>
-                          <Link href={`/properties/${p.slug}`} target="_blank" className="p-1.5 rounded-lg text-gray-400 hover:text-blue-500 hover:bg-blue-50 transition-colors" title="צפייה באתר">
+                          <Link href={propertyPath(p)} target="_blank" className="p-1.5 rounded-lg text-gray-400 hover:text-blue-500 hover:bg-blue-50 transition-colors" title="צפייה באתר">
                             <ExternalLink size={14} />
                           </Link>
                           <button onClick={() => deleteProperty(p.id, p.title)} className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors" title="מחיקה">

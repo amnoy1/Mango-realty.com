@@ -1,3 +1,4 @@
+import { publicSlug } from "@/lib/property-url";
 import { createPublicClient } from "@/lib/supabase/server";
 import FeaturedPropertiesGrid from "./FeaturedPropertiesGrid";
 import type { Property } from "@/components/ui/PropertyCard";
@@ -10,7 +11,7 @@ export default async function FeaturedProperties() {
   // First: hero-picked properties
   const { data: heroData } = await supabase
     .from("properties")
-    .select("id, slug, title, price, updated_price, rooms, area_sqm, city, neighborhood, images, status")
+    .select("id, slug, url_slug, title, price, updated_price, rooms, area_sqm, city, neighborhood, images, status")
     .eq("status", "active")
     .filter("features->>hero", "eq", "true")
     .order("published_at", { ascending: false })
@@ -23,7 +24,7 @@ export default async function FeaturedProperties() {
   if (needed > 0) {
     const q = supabase
       .from("properties")
-      .select("id, slug, title, price, updated_price, rooms, area_sqm, city, neighborhood, images, status")
+      .select("id, slug, url_slug, title, price, updated_price, rooms, area_sqm, city, neighborhood, images, status")
       .eq("status", "active")
       .order("published_at", { ascending: false })
       .limit(needed);
@@ -36,7 +37,7 @@ export default async function FeaturedProperties() {
 
   const properties: Property[] = (data || []).map((p) => ({
     id: p.id,
-    slug: p.slug,
+    slug: publicSlug(p),
     title: p.title,
     price: p.updated_price || p.price || 0,
     rooms: p.rooms || 0,

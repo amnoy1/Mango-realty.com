@@ -1,3 +1,4 @@
+import { publicSlug } from "@/lib/property-url";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -122,7 +123,7 @@ export default async function KfarSabaAgencyPage() {
   const supabase = await createPublicClient();
   const [{ data: props }, { data: hoods }, { data: agents }, stats] = await Promise.all([
     supabase.from("properties")
-      .select("id, slug, title, price, updated_price, rooms, area_sqm, city, neighborhood, images")
+      .select("id, slug, url_slug, title, price, updated_price, rooms, area_sqm, city, neighborhood, images")
       .eq("city", CITY).eq("status", "active").order("published_at", { ascending: false }).limit(6),
     supabase.from("neighborhoods").select("id, neighborhood").eq("city", CITY),
     supabase.from("agents").select("slug, first_name, last_name, photo_url, photo_position, city").order("first_name"),
@@ -130,7 +131,7 @@ export default async function KfarSabaAgencyPage() {
   ]);
 
   const listings: Property[] = (props || []).map((p) => ({
-    id: p.id, slug: p.slug, title: p.title, price: p.updated_price || p.price || 0,
+    id: p.id, slug: publicSlug(p), title: p.title, price: p.updated_price || p.price || 0,
     rooms: p.rooms || 0, area: p.area_sqm || 0, city: p.city || "", neighborhood: p.neighborhood || "",
     image: p.images?.[0] || FALLBACK,
   }));

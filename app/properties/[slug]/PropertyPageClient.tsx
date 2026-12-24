@@ -26,7 +26,8 @@ interface Agent {
 }
 
 interface PropertyData {
-  slug: string;
+  slug: string;       // internal key (analytics), not the address
+  short_code: number; // /p/<short_code>, the link that is shared
   title: string;
   price: number;
   price_type: "sale" | "rent";
@@ -320,7 +321,7 @@ export default function PropertyPageClient({
                 className="w-9 h-9 rounded-full bg-white/85 backdrop-blur-sm flex items-center justify-center hover:bg-white transition">
                 <Heart size={15} className={saved ? "text-red-500" : "text-[var(--color-luxury-black)]"} fill={saved ? "currentColor" : "none"} />
               </button>
-              <ShareButton variant="icon" path={`/properties/${property.slug}`} title={property.title} text={shareText} itemId={property.slug} />
+              <ShareButton variant="icon" path={`/p/${property.short_code}`} title={property.title} text={shareText} itemId={property.slug} />
             </div>
 
             <button onClick={prev} aria-label="התמונה הקודמת"
@@ -594,7 +595,7 @@ export default function PropertyPageClient({
                     </div>
 
                     {/* Share with a client (Amir 2026-12-15) */}
-                    <ShareButton path={`/properties/${property.slug}`} title={property.title} text={shareText} itemId={property.slug} />
+                    <ShareButton path={`/p/${property.short_code}`} title={property.title} text={shareText} itemId={property.slug} />
                   </div>
 
                   {/* Agent */}

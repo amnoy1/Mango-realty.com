@@ -4,7 +4,7 @@ import Link from "next/link";
 
 export interface Property {
   id: string;
-  slug?: string;
+  slug?: string; // the public address: publicSlug() in lib/property-url.ts
   title: string;
   price: number;
   rooms: number;
@@ -25,7 +25,7 @@ export default function PropertyCard({ property }: { property: Property }) {
     maximumFractionDigits: 0,
   }).format(property.price);
 
-  const href = property.slug ? `/properties/${property.slug}` : "#";
+  const href = property.slug ? `/properties/${encodeURIComponent(property.slug)}` : "#";
 
   return (
     <Link href={href} className="group bg-white rounded-2xl overflow-hidden border border-black/6 shadow-[0_2px_20px_rgba(0,0,0,0.07)] hover:shadow-[0_12px_40px_rgba(0,0,0,0.13)] transition-all duration-300 hover:-translate-y-1 block">

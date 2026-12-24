@@ -1,3 +1,4 @@
+import { publicSlug } from "@/lib/property-url";
 import { createAdminClient, createPublicClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
 import Image from "next/image";
@@ -47,7 +48,7 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
     admin.from("street_neighborhoods").select("neighborhood").eq("city", c.name).limit(5000),
     pub.from("neighborhoods").select("id, neighborhood, image_url").eq("city", c.name),
     pub.from("properties")
-      .select("id, slug, title, price, updated_price, rooms, area_sqm, city, neighborhood, images, status")
+      .select("id, slug, url_slug, title, price, updated_price, rooms, area_sqm, city, neighborhood, images, status")
       .eq("city", c.name).eq("status", "active").order("published_at", { ascending: false }).limit(6),
     getCityStats(c.name),
   ]);
@@ -58,7 +59,7 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
   const heroImage = c.heroImage || (pages || []).find((p) => p.image_url)?.image_url || FALLBACK;
 
   const ourProps: Property[] = (props || []).map((p) => ({
-    id: p.id, slug: p.slug, title: p.title, price: p.updated_price || p.price || 0,
+    id: p.id, slug: publicSlug(p), title: p.title, price: p.updated_price || p.price || 0,
     rooms: p.rooms || 0, area: p.area_sqm || 0, city: p.city || "", neighborhood: p.neighborhood || "",
     image: p.images?.[0] || FALLBACK,
   }));

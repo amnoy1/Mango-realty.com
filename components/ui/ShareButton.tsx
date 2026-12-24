@@ -3,14 +3,14 @@
 // Amir 2026-12-15: share a property with a client.
 // Phone: the phone's own share sheet (WhatsApp, SMS, mail...). Desktop / no share sheet: a small menu -
 // WhatsApp, Facebook, copy link.
-// SEO: the shared link is the page's canonical URL plus utm tags (source per channel), so GA4 shows which
-// shares bring visitors. The page's <link rel="canonical"> stays the clean URL, so Google indexes one page.
+// The shared link is short: /p/1001?s=whatsapp (Amir 2026-12-23). app/p/[code] turns `s` into the utm tags and
+// redirects to the property's page, so GA4 shows which shares bring visitors and Google indexes one page.
 import { useEffect, useRef, useState } from "react";
 import { Share2, Link2, Check } from "lucide-react";
 import { track } from "@/lib/analytics";
 
 type Props = {
-  path: string;      // e.g. /properties/<slug>
+  path: string;      // the short link, /p/<short_code>
   title: string;
   text: string;      // one line that goes with the link
   itemId: string;
@@ -20,9 +20,7 @@ type Props = {
 function shareUrl(path: string, source: string) {
   const base = typeof window !== "undefined" ? window.location.origin : "https://mango-realty.com";
   const u = new URL(path, base);
-  u.searchParams.set("utm_source", source);
-  u.searchParams.set("utm_medium", "share");
-  u.searchParams.set("utm_campaign", "property_share");
+  u.searchParams.set("s", source);
   return u.toString();
 }
 

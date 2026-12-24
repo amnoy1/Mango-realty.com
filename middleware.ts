@@ -1,9 +1,31 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isAdmin } from "@/lib/admin-auth";
+import { propertyPath } from "@/lib/property-url";
+
+// Old Latin property addresses go to the Hebrew one (Amir 2026-12-23). The page itself also redirects, but it is
+// cached and would drop the query string: here the utm / ad tags on links already sent are kept. Runs only on
+// Latin addresses (see matcher), so normal visits never pay for the lookup.
+async function oldPropertyAddress(request: NextRequest) {
+  try {
+    const slug = request.nextUrl.pathname.split("/")[2];
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/properties?select=slug,url_slug&slug=eq.${slug}&limit=1`,
+      { headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY! }, signal: AbortSignal.timeout(2500) });
+    const row = res.ok ? (await res.json())[0] : null;
+    if (row?.url_slug && row.url_slug !== slug) {
+      const to = new URL(propertyPath(row), request.nextUrl.origin);
+      to.search = request.nextUrl.search;
+      return NextResponse.redirect(to, 308);
+    }
+  } catch { /* the page redirects on its own */ }
+  return NextResponse.next();
+}
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  if (pathname.startsWith("/properties/")) return oldPropertyAddress(request);
 
   if (!pathname.startsWith("/admin")) {
     return NextResponse.next();
@@ -50,5 +72,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/admin/:path*", "/properties/:slug([a-z0-9-]+)"],
 };

@@ -1,3 +1,4 @@
+import { publicSlug } from "@/lib/property-url";
 import { createPublicClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
 import Image from "next/image";
@@ -88,12 +89,12 @@ export default async function NeighborhoodPage(
   const [stats, { data: props }] = await Promise.all([
     sameAsCity ? Promise.resolve(null) : getNeighborhoodStats(n.city, n.neighborhood),
     supabase.from("properties")
-      .select("id, slug, title, price, updated_price, rooms, area_sqm, city, neighborhood, images, status")
+      .select("id, slug, url_slug, title, price, updated_price, rooms, area_sqm, city, neighborhood, images, status")
       .eq("city", n.city).eq("neighborhood", n.neighborhood).eq("status", "active")
       .order("published_at", { ascending: false }).limit(6),
   ]);
   const ourProps: Property[] = (props || []).map((p) => ({
-    id: p.id, slug: p.slug, title: p.title, price: p.updated_price || p.price || 0,
+    id: p.id, slug: publicSlug(p), title: p.title, price: p.updated_price || p.price || 0,
     rooms: p.rooms || 0, area: p.area_sqm || 0, city: p.city || "", neighborhood: p.neighborhood || "",
     image: p.images?.[0] || FALLBACK,
   }));

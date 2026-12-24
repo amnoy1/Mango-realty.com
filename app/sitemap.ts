@@ -1,5 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/server";
 import type { MetadataRoute } from "next";
+import { propertyPath } from "@/lib/property-url";
 import { CITIES } from "@/lib/cities";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://mango-realty-com.vercel.app";
@@ -8,13 +9,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = await createAdminClient();
 
   const [{ data: properties }, { data: agents }, { data: neighborhoods }] = await Promise.all([
-    supabase.from("properties").select("slug, updated_at").eq("status", "active"),
+    supabase.from("properties").select("slug, url_slug, updated_at").eq("status", "active"),
     supabase.from("agents").select("slug, updated_at"),
     supabase.from("neighborhoods").select("id, updated_at"),
   ]);
 
   const propertyUrls: MetadataRoute.Sitemap = (properties || []).map((p) => ({
-    url:             `${SITE_URL}/properties/${p.slug}`,
+    url:             `${SITE_URL}${propertyPath(p)}`,
     lastModified:    new Date(p.updated_at),
     changeFrequency: "weekly",
     priority:        0.8,

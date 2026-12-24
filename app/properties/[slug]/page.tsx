@@ -1,5 +1,5 @@
 import { createPublicClient, createAdminClient } from "@/lib/supabase/server";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { after } from "next/server";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -8,6 +8,7 @@ import NeighborhoodLoader from "@/components/properties/NeighborhoodLoader";
 import type { Property } from "@/components/ui/PropertyCard";
 import { geocodeIsraeliAddress } from "@/lib/geocode";
 import imageLoader from "@/lib/image-loader";
+import { decodeParam, propertyPath, publicSlug } from "@/lib/property-url";
 
 // Legacy boolean features (old schema)
 const BOOL_FEATURE_LABELS: Record<string, string> = {
@@ -20,14 +21,23 @@ const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1512917774080-9991f1c4
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://mango-realty-com.vercel.app";
 
+// The Hebrew address first; then an address the property had before (the old Latin slug, or a changed Hebrew one),
+// which the page redirects to the current one (Amir 2026-12-23: links already sent keep working).
+async function findProperty(param: string, columns: string) {
+  const supabase = await createPublicClient();
+  const slug = decodeParam(param);
+  const by = () => supabase.from("properties").select(columns);
+  const { data } = await by().eq("url_slug", slug).maybeSingle();
+  const row = data
+    ?? (await by().eq("slug", slug).maybeSingle()).data
+    ?? (await by().contains("old_url_slugs", [slug]).limit(1).maybeSingle()).data;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return row as any;
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const supabase = await createPublicClient();
-  const { data } = await supabase
-    .from("properties")
-    .select("title, meta_title, meta_description, city, neighborhood, street, images, lat, lng, price, price_type, rooms, area_sqm")
-    .eq("slug", slug)
-    .single();
+  const data = await findProperty(slug, "slug, url_slug, title, meta_title, meta_description, city, neighborhood, street, images, lat, lng, price, price_type, rooms, area_sqm");
 
   if (!data) return { title: "נכס" };
 
@@ -38,7 +48,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   // Amir 2026-12-12: the share preview (WhatsApp/Facebook card) is a resized copy, not the multi-MB original -
   // Meta's crawlers fetched the originals and pushed Supabase's Free-plan egress over quota.
   const ogImage     = imageLoader({ src: (data.images as string[])?.[0] || FALLBACK_IMAGE, width: 1200, quality: 80 });
-  const canonical   = `${SITE_URL}/properties/${slug}`;
+  const canonical   = `${SITE_URL}${propertyPath(data)}`;
 
   return {
     title: data.meta_title ? { absolute: data.meta_title } : title,
@@ -73,10 +83,10 @@ export async function generateStaticParams() {
   const supabase = await createAdminClient();
   const { data } = await supabase
     .from("properties")
-    .select("slug")
+    .select("slug, url_slug")
     .eq("status", "active");
 
-  return (data || []).map((p) => ({ slug: p.slug }));
+  return (data || []).map((p) => ({ slug: publicSlug(p) }));
 }
 
 export const dynamicParams = true;
@@ -94,13 +104,10 @@ export default async function PropertyPage({
   const { slug } = await params;
   const supabase = await createPublicClient();
 
-  const { data: property } = await supabase
-    .from("properties")
-    .select("*, agents(id, first_name, last_name, phone, photo_url, bio, slug, license_number)")
-    .eq("slug", slug)
-    .single();
+  const property = await findProperty(slug, "*, agents(id, first_name, last_name, phone, photo_url, bio, slug, license_number)");
 
   if (!property) notFound();
+  if (decodeParam(slug) !== publicSlug(property)) permanentRedirect(propertyPath(property));
 
   // Boolean features → display labels. Only known amenities: other true flags
   // in features are internal (e.g. `hero`, set by the admin's homepage toggle)
@@ -130,15 +137,15 @@ export default async function PropertyPage({
   // Fetch related (same city, different slug, active)
   const { data: relatedRaw } = await supabase
     .from("properties")
-    .select("id, slug, title, price, updated_price, rooms, area_sqm, city, neighborhood, images")
+    .select("id, slug, url_slug, title, price, updated_price, rooms, area_sqm, city, neighborhood, images")
     .eq("status", "active")
     .eq("city", property.city)
-    .neq("slug", slug)
+    .neq("id", property.id)
     .limit(3);
 
   const related: Property[] = (relatedRaw || []).map((p) => ({
     id: p.id,
-    slug: p.slug,
+    slug: publicSlug(p),
     title: p.title,
     price: p.updated_price || p.price || 0,
     rooms: p.rooms || 0,
@@ -188,7 +195,8 @@ export default async function PropertyPage({
   const effectivePrice = property.updated_price || property.price || 0;
 
   const propertyForClient = {
-    slug: property.slug,
+    slug: property.slug as string,
+    short_code: property.short_code as number,
     title: property.title,
     price: effectivePrice,
     price_type: (property.price_type || "sale") as "sale" | "rent",
@@ -223,7 +231,7 @@ export default async function PropertyPage({
     "@type": "RealEstateListing",
     "name": property.title,
     "description": property.description || undefined,
-    "url": `${SITE_URL}/properties/${property.slug}`,
+    "url": `${SITE_URL}${propertyPath(property)}`,
     "image": images,
     "price": effectivePrice || undefined,
     "priceCurrency": "ILS",

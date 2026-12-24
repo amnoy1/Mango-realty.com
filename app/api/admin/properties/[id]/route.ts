@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getNeighborhoodData, cleanPlace } from "@/lib/neighborhood";
 import { geocodeIsraeliAddress } from "@/lib/geocode";
 import { isAdmin } from "@/lib/admin-auth";
+import { freeValue, hebrewSlug } from "@/lib/property-url";
 
 export async function DELETE(
   request: NextRequest,
@@ -19,13 +20,12 @@ export async function DELETE(
   const { id } = await params;
   const supabase = await createAdminClient();
 
-  const { data: existing } = await supabase.from("properties").select("slug").eq("id", id).single();
   const { error } = await supabase.from("properties").delete().eq("id", id);
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  revalidatePublicPages(existing?.slug);
+  revalidatePublicPages();
   return NextResponse.json({ success: true });
 }
 
@@ -45,18 +45,27 @@ export async function PATCH(
   for (const k of ["city", "neighborhood", "street"]) if (typeof body[k] === "string") body[k] = cleanPlace(body[k]);
   const supabase = await createAdminClient();
 
+  // `slug` is the key that leads and conversations hang on: an edit never changes it (Amir 2026-12-23).
+  delete body.slug;
+  if ("url_slug" in body) {
+    const base = hebrewSlug(body.url_slug || body.title || "");
+    if (base) body.url_slug = await freeValue(base, async (v) =>
+      !!(await supabase.from("properties").select("id").eq("url_slug", v).neq("id", id).limit(1).maybeSingle()).data);
+    else delete body.url_slug;
+  }
+
   // Auto-geocode if address is present but no lat/lng provided
   if (!body.lat && !body.lng && (body.street || body.city)) {
     const coords = await geocodeIsraeliAddress(body.street || "", body.city || "");
     if (coords) { body.lat = coords.lat; body.lng = coords.lng; }
   }
 
-  const { data: updated, error } = await supabase.from("properties").update(body).eq("id", id).select("slug").single();
+  const { error } = await supabase.from("properties").update(body).eq("id", id);
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  revalidatePublicPages(updated?.slug);
+  revalidatePublicPages();
 
   // Fire neighborhood analysis after response when property becomes active
   if (body.status === "active" && body.city) {
@@ -78,9 +87,9 @@ export async function PATCH(
 
 // Public pages are cached (revalidate = 300); refresh them right away so an
 // admin save shows up immediately instead of up to 5 minutes later.
-function revalidatePublicPages(slug?: string | null) {
+function revalidatePublicPages() {
   revalidatePath("/");
   revalidatePath("/properties");
   revalidatePath("/team/[slug]", "page");
-  if (slug) revalidatePath(`/properties/${slug}`);
+  revalidatePath("/properties/[slug]", "page"); // all of them: a changed address must also refresh the old one
 }

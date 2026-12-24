@@ -1,5 +1,6 @@
 "use client";
 
+import { hebrewSlug } from "@/lib/property-url";
 import { useState, useEffect, useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import ImageUploader from "./ImageUploader";
@@ -34,7 +35,8 @@ interface Agent { id: string; first_name: string; last_name: string; }
 
 interface PropertyFormData {
   title:            string;
-  slug:             string;
+  slug:             string; // internal key + photo folder; set once from the title, never shown
+  url_slug:         string; // the public address, in Hebrew
   price:            string;
   updated_price:    string;
   price_type:       "sale" | "rent";
@@ -95,6 +97,7 @@ const BOOLEAN_FEATURES: { key: keyof PropertyFeatures; label: string }[] = [
   { key: "saferoom",  label: "ממ\"ד" },
 ];
 
+// The internal key (Latin only: it is also the photo folder in Storage). The public address is hebrewSlug().
 function generateSlug(title: string): string {
   return title
     .toLowerCase()
@@ -121,7 +124,7 @@ interface Props {
 }
 
 const emptyForm: PropertyFormData = {
-  title: "", slug: "", price: "", updated_price: "", price_type: "sale", property_type: "apartment",
+  title: "", slug: "", url_slug: "", price: "", updated_price: "", price_type: "sale", property_type: "apartment",
   status: "active", city: "", neighborhood: "", street: "",
   rooms: "", bathrooms: "", area_sqm: "", floor: "", total_floors: "",
   description: "",
@@ -143,7 +146,7 @@ export default function PropertyForm({ initialData, onSubmit, agents = [] }: Pro
     features: { ...emptyForm.features, ...(initialData?.features as PropertyFeatures) },
     images: (initialData?.images as UploadedImage[]) || [],
   });
-  const [slugManual, setSlugManual] = useState(!!initialData?.slug);
+  const [slugManual, setSlugManual] = useState(!!initialData?.url_slug);
   const [error, setError] = useState<string | null>(null);
   const [savedOk, setSavedOk] = useState(false);
 
@@ -224,8 +227,9 @@ export default function PropertyForm({ initialData, onSubmit, agents = [] }: Pro
   function set<K extends keyof PropertyFormData>(key: K, value: PropertyFormData[K]) {
     setForm((prev) => {
       const next = { ...prev, [key]: value };
-      if (key === "title" && !slugManual) {
-        next.slug = generateSlug(value as string);
+      if (key === "title") {
+        if (!initialData?.slug) next.slug = generateSlug(value as string);
+        if (!slugManual) next.url_slug = hebrewSlug(value as string);
       }
       return next;
     });
@@ -264,7 +268,7 @@ export default function PropertyForm({ initialData, onSubmit, agents = [] }: Pro
 
   function handleSlugChange(value: string) {
     setSlugManual(true);
-    set("slug", value.toLowerCase().replace(/[^a-z0-9-]/g, ""));
+    set("url_slug", value.toLowerCase().replace(/\s+/g, "-").replace(/[^א-תa-z0-9-]/g, ""));
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -322,21 +326,22 @@ export default function PropertyForm({ initialData, onSubmit, agents = [] }: Pro
         </div>
 
         <div>
-          <label className={labelClass}>Slug (URL)</label>
+          <label className={labelClass}>כתובת העמוד באתר</label>
           <div className="flex gap-2">
             <input
-              type="text" className={inputClass} value={form.slug} dir="ltr"
+              type="text" className={inputClass} value={form.url_slug} dir="rtl"
               onChange={(e) => handleSlugChange(e.target.value)}
-              placeholder="rappaport-3-kfar-saba"
+              placeholder="רפפורט-3-כפר-סבא"
             />
             <button
               type="button"
-              onClick={() => { setSlugManual(false); set("slug", generateSlug(form.title)); }}
+              onClick={() => { setSlugManual(false); set("url_slug", hebrewSlug(form.title)); }}
               className="text-xs text-[#F5A623] hover:underline whitespace-nowrap"
             >
               אפס
             </button>
           </div>
+          <p className="text-xs text-gray-500 mt-1.5">נוצרת לבד מהכותרת. אם משנים אותה, הכתובת הקודמת ממשיכה לעבוד ומעבירה לחדשה.</p>
         </div>
 
         <div className="grid grid-cols-2 gap-4">

@@ -24,6 +24,7 @@ export default async function EditPropertyPage({
     id: property.id,
     title: property.title || "",
     slug: property.slug || "",
+    url_slug: property.url_slug || "",
     price: property.price?.toString() || "",
     updated_price: property.updated_price?.toString() || "",
     price_type: property.price_type || "sale",
@@ -62,7 +63,7 @@ export default async function EditPropertyPage({
         </Link>
         <div>
           <h1 className="text-2xl font-bold text-gray-900">עריכת נכס</h1>
-          <p className="text-sm text-gray-500 mt-0.5 font-mono">{property.slug}</p>
+          <p className="text-sm text-gray-500 mt-0.5 ">/{property.url_slug || property.slug} · לינק קצר: <bdi dir="ltr">mango-realty.com/p/{property.short_code}</bdi></p>
         </div>
       </div>
       <EditPropertyClient id={id} initialData={initialData} agents={agents ?? []} />

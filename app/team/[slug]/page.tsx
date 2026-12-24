@@ -1,3 +1,4 @@
+import { publicSlug } from "@/lib/property-url";
 import { createPublicClient, createAdminClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
 import Image from "next/image";
@@ -86,7 +87,7 @@ export default async function AgentPage({ params }: { params: Promise<{ slug: st
   // Properties handled by this agent
   const { data: propsRaw } = await supabase
     .from("properties")
-    .select("id, slug, title, price, updated_price, rooms, area_sqm, city, neighborhood, images")
+    .select("id, slug, url_slug, title, price, updated_price, rooms, area_sqm, city, neighborhood, images")
     .eq("agent_id", agent.id)
     .eq("status", "active")
     .order("published_at", { ascending: false })
@@ -94,7 +95,7 @@ export default async function AgentPage({ params }: { params: Promise<{ slug: st
 
   const properties: Property[] = (propsRaw || []).map((p) => ({
     id:           p.id,
-    slug:         p.slug,
+    slug:         publicSlug(p),
     title:        p.title,
     price:        p.updated_price || p.price || 0,
     rooms:        p.rooms || 0,

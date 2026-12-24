@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getNeighborhoodData, cleanPlace } from "@/lib/neighborhood";
 import { geocodeIsraeliAddress } from "@/lib/geocode";
 import { isAdmin } from "@/lib/admin-auth";
+import { freeValue, hebrewSlug } from "@/lib/property-url";
 
 export async function POST(request: NextRequest) {
   const supabaseUser = await createClient();
@@ -25,8 +26,14 @@ export async function POST(request: NextRequest) {
     if (coords) { lat = coords.lat; lng = coords.lng; }
   }
 
+  // Two listings may carry the same title (sold and listed again): the second gets -2.
+  const taken = (column: string) => async (v: string) =>
+    !!(await supabase.from("properties").select("id").eq(column, v).limit(1).maybeSingle()).data;
+  const urlBase = hebrewSlug(body.url_slug || body.title || "");
+
   const row = {
-    slug:             body.slug             || null,
+    slug:             body.slug ? await freeValue(body.slug, taken("slug")) : null,
+    url_slug:         urlBase ? await freeValue(urlBase, taken("url_slug")) : null,
     title:            body.title            || null,
     description:      body.description      || null,
     price:            body.price            || null,
@@ -67,7 +74,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  revalidatePublicPages(data.slug);
+  revalidatePublicPages();
 
   // Fire neighborhood analysis after response is sent (non-blocking)
   if (data.status === "active" && data.city) {
@@ -89,9 +96,9 @@ export async function POST(request: NextRequest) {
 
 // Public pages are cached (revalidate = 300); refresh them right away so an
 // admin save shows up immediately instead of up to 5 minutes later.
-function revalidatePublicPages(slug?: string | null) {
+function revalidatePublicPages() {
   revalidatePath("/");
   revalidatePath("/properties");
   revalidatePath("/team/[slug]", "page");
-  if (slug) revalidatePath(`/properties/${slug}`);
+  revalidatePath("/properties/[slug]", "page"); // all of them: a changed address must also refresh the old one
 }

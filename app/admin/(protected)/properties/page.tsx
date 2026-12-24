@@ -1,3 +1,4 @@
+import { propertyPath, publicSlug } from "@/lib/property-url";
 import { createAdminClient } from "@/lib/supabase/server";
 import Link from "next/link";
 import DeletePropertyButton from "./DeletePropertyButton";
@@ -9,7 +10,7 @@ export default async function AdminPropertiesPage() {
 
   const { data: properties, error } = await supabase
     .from("properties")
-    .select("id, slug, title, price, updated_price, city, status, images, created_at")
+    .select("id, slug, url_slug, title, price, updated_price, city, status, images, created_at")
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -89,7 +90,7 @@ export default async function AdminPropertiesPage() {
                     </td>
                     <td className="px-4 py-3">
                       <p className="font-medium text-gray-800 line-clamp-1">{p.title}</p>
-                      <p className="text-xs text-gray-400 mt-0.5 font-mono">{p.slug}</p>
+                      <p className="text-xs text-gray-400 mt-0.5 ">{publicSlug(p)}</p>
                     </td>
                     <td className="px-4 py-3 font-medium text-gray-700">{price}</td>
                     <td className="px-4 py-3 text-gray-600">{p.city || "—"}</td>
@@ -111,7 +112,7 @@ export default async function AdminPropertiesPage() {
                         </Link>
                         {p.slug && (
                           <Link
-                            href={`/properties/${p.slug}`}
+                            href={propertyPath(p)}
                             target="_blank"
                             className="text-gray-500 hover:text-blue-500 transition-colors"
                             title="צפה באתר"
