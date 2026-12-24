@@ -28,7 +28,6 @@ export default function EditPropertyClient({
         agent_id:     formData.agent_id || null,
         video_url:         formData.video_url.trim() || null,
         floor_plan_url:    formData.floor_plan_url || null,
-        price_flexibility: formData.price_flexibility.trim() || null,
         updated_at:   new Date().toISOString(),
       };
 

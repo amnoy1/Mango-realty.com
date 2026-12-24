@@ -20,7 +20,6 @@ export default function NewPropertyClient({ agents }: { agents: Agent[] }) {
         agent_id:     formData.agent_id || null,
         video_url:         formData.video_url.trim() || null,
         floor_plan_url:    formData.floor_plan_url || null,
-        price_flexibility: formData.price_flexibility.trim() || null,
       };
 
       const res = await fetch("/api/admin/properties", {

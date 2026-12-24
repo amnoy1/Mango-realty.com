@@ -216,7 +216,7 @@ export default async function PropertyPage({
     condition,
     year_built,
     entry_date,
-    // Shown only when uploaded. price_flexibility is internal and never passed here.
+    // Shown only when uploaded.
     floor_plan_url: (property.floor_plan_url as string | null) || null,
     parking,
     balcony_sqm,

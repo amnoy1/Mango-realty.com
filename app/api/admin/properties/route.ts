@@ -60,7 +60,6 @@ export async function POST(request: NextRequest) {
     agent_id:         body.agent_id         || null,
     video_url:         body.video_url         || null,
     floor_plan_url:    body.floor_plan_url    || null,
-    price_flexibility: body.price_flexibility || null,
     published_at:     body.status === "active" ? new Date().toISOString() : null,
   };
 

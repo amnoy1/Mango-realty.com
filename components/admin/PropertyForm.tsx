@@ -60,7 +60,6 @@ interface PropertyFormData {
   // supabase/migrations/properties_media_flexibility.sql.
   video_url:         string;
   floor_plan_url:    string;
-  price_flexibility: string;
 }
 
 const PROPERTY_TYPES: { value: string; label: string }[] = [
@@ -134,7 +133,7 @@ const emptyForm: PropertyFormData = {
     condition: "", year_built: "", entry_date: "",
   },
   images: [], meta_title: "", meta_description: "", agent_id: "",
-  video_url: "", floor_plan_url: "", price_flexibility: "",
+  video_url: "", floor_plan_url: "",
 };
 
 export default function PropertyForm({ initialData, onSubmit, agents = [] }: Props) {
@@ -368,16 +367,6 @@ export default function PropertyForm({ initialData, onSubmit, agents = [] }: Pro
             />
             <p className="text-xs text-gray-500 mt-1">
               מלא רק אם המחיר עודכן. כשמלא, זה המחיר שיוצג באתר ושניר יאמר ללידים - במקום המחיר הרגיל למעלה.
-            </p>
-          </div>
-          <div>
-            <label className={labelClass}>גמישות במחיר (פנימי)</label>
-            <input
-              className={inputClass} value={form.price_flexibility}
-              onChange={(e) => set("price_flexibility", e.target.value)} placeholder="הערה פנימית"
-            />
-            <p className="text-xs text-gray-500 mt-1">
-              לשימוש פנימי בלבד. לא מוצג באתר, וניר לא רואה את השדה.
             </p>
           </div>
         </div>

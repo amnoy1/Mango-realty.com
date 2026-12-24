@@ -50,7 +50,6 @@ export default async function EditPropertyPage({
     agent_id:         property.agent_id || "",
     video_url:         property.video_url || "",
     floor_plan_url:    property.floor_plan_url || "",
-    price_flexibility: property.price_flexibility || "",
   };
 
   return (
