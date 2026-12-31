@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
     // Resize at the source (Supabase/Unsplash), not on Vercel - see lib/image-loader.ts.
     loader: "custom",
     loaderFile: "./lib/image-loader.ts",
+    // Largest version offered is 1920px (Amir 2026-12-31). The default list goes up to 3840,
+    // and Meta's crawler took that one for every photo: ~120MB a day of the Supabase quota.
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     remotePatterns: [
       { protocol: "https", hostname: "*.public.blob.vercel-storage.com" },
       { protocol: "https", hostname: "images.unsplash.com" },
