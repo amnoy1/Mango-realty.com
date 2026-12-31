@@ -65,6 +65,14 @@ export async function PATCH(
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
+  // A draft gets its publish date the first time it goes live, and keeps it: the site sorts by it, and
+  // the dashboard counts a listing as new for 14 days from it (Amir 2026-12-31).
+  if (body.status === "active") {
+    const { error: dateError } = await supabase.from("properties")
+      .update({ published_at: new Date().toISOString() }).eq("id", id).is("published_at", null);
+    if (dateError) console.error("[admin/properties PATCH] published_at failed:", dateError.message);
+  }
+
   revalidatePublicPages();
 
   // Fire neighborhood analysis after response when property becomes active

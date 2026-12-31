@@ -172,7 +172,8 @@ properties: id, slug (מפתח פנימי נעול: לידים, שיחות, מו
             features (JSONB), images (text[]),
             agent_id (FK → agents.id),
             meta_title, meta_description, embedding (vector(1536)),
-            published_at, created_at, updated_at
+            published_at (נקבע בפעם הראשונה שהנכס פעיל, גם אם נשמר קודם כטיוטה), created_at, updated_at
+            -- הדשבורד: נכס חדש = 14 יום מ-published_at; updated_price פותח שם שידור עדכון מחיר
 
 agents: id, slug, first_name, last_name, phone, email, photo_url, bio,
         license_number, city, created_at, updated_at
